@@ -1,0 +1,15 @@
+{
+  "name": "mantiq-api",
+  "version": "1.0.0",
+  "description": "REST API around the Mantiq WASM logic engine",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
