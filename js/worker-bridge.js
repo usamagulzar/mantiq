@@ -3,7 +3,7 @@
  *
  * Architecture (non-blocking backend):
  *   The WASM engine runs entirely inside a Web Worker (wasm/mantiq-worker.js).
- *   Heavy computation (ASTProver, Quine-McCluskey) never touches the main thread.
+ *   Heavy computation (algebraic proofs, Quine-McCluskey) never touches the main thread.
  *
  *   Latest-wins protocol: every write (setExpression, setSOP, etc.) gets a
  *   monotonically-increasing sequence number (_latestSeq). The worker includes
@@ -93,7 +93,7 @@ const VIEW_FIELDS_JS = {
 const _freshFields = new Set();
 
 /** Spawn the worker that hosts the WASM engine. */
-const _worker = new Worker('wasm/mantiq-worker.js?v=1.6.1');
+const _worker = new Worker('wasm/mantiq-worker.js?v=1.7.0');
 
 _worker.onmessage = function (event) {
     const msg = event.data;
@@ -140,41 +140,7 @@ let _textDecoder = null;
 function _applySnapshot(snap) {
     if (!snap) return;
 
-    
     Object.assign(_state, snap);
-    
-    // AST Prover hook
-    if (snap.circuitJSON && window.mantiqImplementationMode === 3 && window.runASTProver) {
-        try {
-            let data = JSON.parse(snap.circuitJSON);
-            let maxFanIn = window.mantiqMaxFanIn || 4;
-            let family = window.mantiqICFamily || 'TTL';
-
-            // All candidate forms collected by worker (SOP & POS across Default, NAND, NOR, and original)
-            const seedCandidates = (snap._allImplTrees && snap._allImplTrees.length > 0)
-                ? snap._allImplTrees
-                : [snap.circuitJSON];
-
-            let simpResult = runASTProver(seedCandidates, family, maxFanIn);
-
-            if (simpResult && simpResult.ast) {
-                data.simplified = simpResult.ast;
-                // Replace original with dummy node so ONLY the new minimal circuit is formed and displayed
-                data.original = { type: 'VAR', value: 'dummy', isGate: false, children: [] };
-            }
-
-            const newJsonStr = JSON.stringify(data);
-            snap.circuitJSON = newJsonStr;
-            _state.circuitJSON = newJsonStr;
-
-            // Expose the IC breakdown globally so UI can show it
-            window._mantiqICBreakdown = simpResult ? { cost: simpResult.cost, family: family, breakdown: simpResult.breakdown } : null;
-        } catch (e) {
-            console.error('AST Prover failed:', e);
-        }
-    } else {
-        window._mantiqICBreakdown = null; // Clear if not Minimal
-    }
 
     if (snap.expression !== undefined) _state.computedForExpr = snap.expression;
     // computedFields lists which heavy fields (truthTableJSON/kMapJSON/circuitJSON/
@@ -371,17 +337,14 @@ const Module = {
             }
 
             case 'mantiq_setMaxFanIn': {
-                window.mantiqMaxFanIn = (args && args[0]) || 4;
                 const fanIn = (args && args[0]) || 0;
                 _workerWriteCall('_setMaxFanInAndSnapshot', [fanIn]);
                 return undefined;
             }
 
             case 'mantiq_setImplementation': {
-                window.mantiqImplementationMode = (args && args[0]) || 0;
                 const impl = (args && args[0]) || 0;
-                // If 3, we still set C++ to 0 (default) so we have a clean AST to start from
-                _workerWriteCall('_setImplementationAndSnapshot', [impl === 3 ? 0 : impl]);
+                _workerWriteCall('_setImplementationAndSnapshot', [impl]);
                 return undefined;
             }
 

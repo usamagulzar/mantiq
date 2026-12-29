@@ -109,8 +109,8 @@ button, input, select, textarea {
 
 @media (hover: hover) and (pointer: fine) {
     .nav-btn:hover .nav-icon-wrapper {
-        background-color: rgba(255, 255, 255, 0.08);
-        color: var(--text-primary);
+        background-color: var(--accent-light);
+        color: var(--accent);
     }
 
     .nav-btn:hover svg {
@@ -127,7 +127,7 @@ button, input, select, textarea {
     stroke-width: 2.2px;
 }
 
-/* Tooltips */
+/* Tooltips (on wide screens these become permanent labels, see below) */
 .nav-btn .tooltip {
     position: absolute;
     left: calc(100% + 10px);
@@ -160,6 +160,47 @@ button, input, select, textarea {
     transform: translateY(-50%) translateX(0);
 }
 
+
+/* Wide screens have room for the name under each icon, so nobody has to
+   hover to find out what a view is. */
+@media (min-width: 901px) {
+    .nav-links {
+        gap: 6px;
+    }
+
+    .nav-btn {
+        flex-direction: column;
+        gap: 2px;
+        width: 100%;
+        height: auto;
+        padding: 4px 0;
+    }
+
+    .nav-btn .nav-icon-wrapper {
+        width: 48px;
+        height: 32px;
+    }
+
+    .nav-btn .tooltip,
+    .nav-btn:hover .tooltip,
+    .nav-btn:active .tooltip,
+    .nav-btn.show-tooltip .tooltip {
+        position: static;
+        transform: none;
+        opacity: 1;
+        padding: 0;
+        border: none;
+        background: none;
+        box-shadow: none;
+        color: inherit;
+        font-size: 11px;
+        line-height: 1.3;
+    }
+
+    .nav-btn.active {
+        color: var(--accent);
+    }
+}
 
 /* ==========================================================================
    Landing Page Footer
@@ -349,20 +390,6 @@ button, input, select, textarea {
 .theme-toggle-btn[data-state="dark"] .icon-dark { display: block !important; }
 
 
-.fanin-select {
-    background-color: var(--bg-tertiary);
-    color: var(--text-primary);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 12px;
-    cursor: pointer;
-    outline: none;
-    transition: var(--transition-fast);
-}
-.fanin-select:hover {
-    border-color: var(--accent);
-}
 
 
 * {

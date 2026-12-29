@@ -593,12 +593,12 @@ if (waveScrollWrapperEl && window.ResizeObserver) {
 // We must use capturing phase on window/document to intercept before Emscripten
 ['keydown', 'keyup', 'keypress'].forEach(evt => {
     window.addEventListener(evt, (e) => {
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+        if ((e.target.tagName === 'INPUT' && e.target.type !== 'radio') || e.target.tagName === 'TEXTAREA') {
             e.stopImmediatePropagation();
         }
     }, true);
     document.addEventListener(evt, (e) => {
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+        if ((e.target.tagName === 'INPUT' && e.target.type !== 'radio') || e.target.tagName === 'TEXTAREA') {
             e.stopImmediatePropagation();
         }
     }, true);
@@ -746,11 +746,6 @@ document.addEventListener('DOMContentLoaded', () => {
         overlay.style.display = 'flex';
         overlay.classList.add('active');
         setTimeout(() => overlay.style.opacity = '1', 10);
-        const implSelect = document.getElementById('dialog-impl-select');
-        const familyGroup = document.getElementById('dialog-ic-family-group');
-        if (implSelect && familyGroup) {
-            familyGroup.style.display = (implSelect.value === '3') ? 'block' : 'none';
-        }
     }
     
     function closeDialog() {
@@ -779,57 +774,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape' && overlay.style.display !== 'none') closeDialog();
     });
 
-    // Toggle family dropdown visibility
-    document.querySelectorAll('.impl-select').forEach(select => {
-        select.addEventListener('change', (e) => {
-            const familyGroup = document.getElementById('dialog-ic-family-group');
-            if (familyGroup) {
-                familyGroup.style.display = (e.target.value === '3') ? 'block' : 'none';
-            }
-        });
-    });
-
-    // Family change
-    document.getElementById('dialog-family-select')?.addEventListener('change', (e) => {
-        window.mantiqICFamily = e.target.value;
-        if (window.mantiqImplementationMode === 3 && typeof wasmReady !== 'undefined' && wasmReady && typeof Module !== 'undefined') {
-            // Trigger a re-eval by setting mode again
-            Module.ccall('mantiq_setImplementation', null, ['number'], [3]);
-        }
-    });
-
-    // Eye icon toggle logic
-    let labelsVisible = true;
-    document.querySelectorAll('.toggle-ic-labels-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            labelsVisible = !labelsVisible;
-            document.body.classList.toggle('hide-ic-labels', !labelsVisible);
-            btn.style.opacity = labelsVisible ? '1' : '0.5';
-        });
-    });
-
     // Bind setting changes
-    document.querySelectorAll('.impl-select').forEach(select => {
-        select.addEventListener('change', (e) => {
-            const impl = parseInt(e.target.value, 10);
-            document.querySelectorAll('.impl-select').forEach(s => {
-                if (s !== e.target) s.value = e.target.value;
+    const bindSetting = (name, wasmFn) => {
+        overlay.querySelectorAll(`input[name="${name}"]`).forEach(radio => {
+            radio.addEventListener('change', () => {
+                if (typeof wasmReady !== 'undefined' && wasmReady && typeof Module !== 'undefined') {
+                    Module.ccall(wasmFn, null, ['number'], [parseInt(radio.value, 10)]);
+                }
             });
-            if (typeof wasmReady !== 'undefined' && wasmReady && typeof Module !== 'undefined') {
-                Module.ccall('mantiq_setImplementation', null, ['number'], [impl]);
-            }
         });
-    });
-
-    document.querySelectorAll('.fanin-select').forEach(select => {
-        select.addEventListener('change', (e) => {
-            const fanIn = parseInt(e.target.value, 10);
-            document.querySelectorAll('.fanin-select').forEach(s => {
-                if (s !== e.target) s.value = e.target.value;
-            });
-            if (typeof wasmReady !== 'undefined' && wasmReady && typeof Module !== 'undefined') {
-                Module.ccall('mantiq_setMaxFanIn', null, ['number'], [fanIn]);
-            }
-        });
-    });
+    };
+    bindSetting('gate-impl', 'mantiq_setImplementation');
+    bindSetting('max-fanin', 'mantiq_setMaxFanIn');
 });

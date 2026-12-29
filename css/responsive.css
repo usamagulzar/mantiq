@@ -511,6 +511,10 @@
         overflow-y: auto;
     }
 
+    .kmap-solutions-wrapper {
+        padding: 10px;
+    }
+
     .kmap-analysis-section {
         padding: 11px;
         border-radius: 9px;
@@ -523,8 +527,12 @@
     /* Tighter panel chrome to fit small screens */
     .tt-panel, .wave-panel, .verilog-panel, .kmap-panel, .kmap-analysis-panel,
     .solution-panel, .circuit-panel {
-        padding: 12px;
         border-radius: 12px;
+    }
+
+    .panel-header {
+        min-height: 46px;
+        padding: 6px 6px 6px 14px;
     }
 
     .panel-header h2 {

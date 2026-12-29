@@ -160,12 +160,11 @@
 .tt-panel, .wave-panel, .verilog-panel, .kmap-panel, .kmap-analysis-panel, .solution-panel {
     background-color: var(--bg-secondary);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 20px;
+    border-radius: 14px;
+    padding: 0;
     display: flex;
     flex-direction: column;
     height: 100%;
-    box-shadow: var(--shadow-md, 0 4px 6px rgba(0,0,0,0.1));
     overflow: hidden;
     box-sizing: border-box;
     contain: layout style paint;
@@ -175,7 +174,19 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
+    gap: 8px;
+    min-height: 52px;
+    padding: 8px 10px 8px 18px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 8px 12px;
+    border-top: 1px solid var(--border);
     flex-shrink: 0;
 }
 
@@ -183,11 +194,11 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding-right: 2px;
+    padding: 14px;
 }
 
 .panel-header h2 {
-    font-size: 18px;
+    font-size: 15px;
     font-weight: 600;
     color: var(--text-primary);
     margin: 0;
@@ -217,9 +228,7 @@
     flex-grow: 1;
     overflow-y: auto;
     overflow-x: auto;
-    background: rgba(0, 0, 0, 0.05);
-    border-radius: 10px;
-    border: 1px solid var(--border);
+    background: var(--canvas);
     padding: 0;
     /* center a narrow table (few variables) instead of letting it hug the
        left edge once it's no longer stretched to fill the wrapper */
@@ -238,9 +247,7 @@
        per-signal floor that can outgrow the box on tall variable counts. */
     overflow-y: hidden;
     overflow-x: hidden; /* Lock horizontal to fit */
-    background: rgba(0, 0, 0, 0.05);
-    border-radius: 10px;
-    border: 1px solid var(--border);
+    background: var(--canvas);
     padding: 8px;
     contain: content;
     will-change: scroll-position;
@@ -253,6 +260,7 @@
        many variables ends up wider than the panel. */
     width: 100%;
     min-width: 320px;
+    height: max-content;
     margin: 0 auto;
     border-collapse: separate;
     border-spacing: 0;
@@ -310,7 +318,7 @@
     border-bottom: none;
 }
 
-/* Output cells styling - Reddish for 0, Greenish for 1, Neutral for X */
+/* Only the rows that output 1 are tinted, so they stand out at a glance */
 .output-cell {
     cursor: pointer;
     font-weight: bold;
@@ -319,8 +327,7 @@
 }
 
 .output-cell.out-zero {
-    background-color: var(--error-light) !important;
-    color: var(--error) !important;
+    color: var(--text-muted) !important;
 }
 
 .output-cell.out-one {
@@ -362,18 +369,10 @@
     flex-grow: 1;
     overflow-y: auto;
     overflow-x: auto;
-    background: var(--bg-primary);
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    padding: 18px;
+    background: var(--canvas);
+    padding: 16px 12px;
     box-sizing: border-box;
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
     cursor: default;
-}
-
-.code-scroll-wrapper:hover {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.1);
 }
 
 /* Sleek custom scrollbars globally (matches Verilog code boxes) */
@@ -469,8 +468,8 @@
 }
 
 .action-link-btn:hover {
-    color: var(--text-primary);
-    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--accent);
+    background-color: var(--accent-light);
 }
 
 .action-link-btn svg {
@@ -523,12 +522,11 @@
 .circuit-panel {
     background-color: var(--bg-secondary);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 20px;
+    border-radius: 14px;
+    padding: 0;
     display: flex;
     flex-direction: column;
     height: 100%;
-    box-shadow: var(--shadow-md, 0 4px 6px rgba(0,0,0,0.1));
     overflow: hidden;
     box-sizing: border-box;
 }
@@ -537,9 +535,7 @@
     flex-grow: 1;
     overflow: hidden;
     position: relative;
-    background: rgba(0, 0, 0, 0.05);
-    border-radius: 10px;
-    border: 1px solid var(--border);
+    background: var(--canvas);
     padding: 0;
     display: block;
     scrollbar-width: none;
@@ -637,8 +633,8 @@
 /* Floating Zoom Controls */
 .zoom-controls {
     position: absolute;
-    bottom: 30px;
-    right: 30px;
+    bottom: 16px;
+    right: 16px;
     display: flex;
     gap: 8px;
     z-index: 10;
@@ -698,7 +694,7 @@
     flex: 1;
     overflow: hidden;
     position: relative;
-    background: rgba(0, 0, 0, 0.05);
+    background: var(--canvas);
     touch-action: none;
 }
 
@@ -731,7 +727,7 @@
     color: #fff;
     border-color: var(--error);
 }
-.kmap-table { border-collapse: collapse; margin: 20px auto; width: auto; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); transform: translateZ(0); }
+.kmap-table { border-collapse: collapse; margin: 20px auto; width: auto; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--border); transform: translateZ(0); }
 .kmap-cell { border: 1px solid var(--border); width: 60px; height: 60px; min-width: 60px; min-height: 60px; text-align: center; vertical-align: middle; cursor: pointer; user-select: none; transition: background 0.2s; font-family: monospace; font-size: 1.2rem; box-sizing: border-box; }  
 .kmap-table th { padding: 10px; font-weight: bold; background: var(--bg-primary); min-width: 60px; height: 60px; text-align: center; vertical-align: middle; box-sizing: border-box; } 
 
@@ -824,9 +820,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--bg-tertiary);
+    background: var(--bg-secondary);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 8px;
     color: var(--text-secondary);
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -1018,7 +1014,7 @@
 .kmap-small .kmap-plane-wrapper { padding: 8px; margin: 0; }
 .kmap-small .kmap-table th { width: 40px; height: 40px; font-size: 12px; }
 
-.kmap-table { border-collapse: collapse; margin: 20px auto; width: auto; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); transform: translateZ(0); }
+.kmap-table { border-collapse: collapse; margin: 20px auto; width: auto; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--border); transform: translateZ(0); }
 
 .kmap-table th.kmap-corner, .kmap-corner { 
     position: relative; 
@@ -1082,8 +1078,8 @@
 
 .kmap-table th { font-size: 1em; font-weight: normal; color: var(--text-secondary); min-width: 30px; }
 .kmap-cell { position: relative; width: 80px; height: 80px; min-width: 80px; min-height: 80px; font-size: 32px; font-weight: 500; text-align: center; vertical-align: middle; }
-.kmap-cell.val-0 { color: #ff453a !important; }
-.kmap-cell.val-1 { color: #30d158 !important; }
+.kmap-cell.val-0 { color: var(--text-muted) !important; opacity: 1; font-weight: 400; }
+.kmap-cell.val-1 { color: var(--success) !important; }
 .kmap-cell.val-X { color: #8e8e93 !important; }
 .kmap-minterm-label { position: absolute; top: 3px; left: 4px; font-size: 12px; color: var(--text-muted); opacity: 0.7; pointer-events: none; font-weight: normal; }
 

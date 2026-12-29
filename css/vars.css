@@ -7,10 +7,10 @@
     --bg-primary: #0f172a;
     --bg-secondary: #1e293b;
     --bg-tertiary: #0f172ab0;
-    --accent: #2563eb;
-    --accent-hover: #1d4ed8;
-    --accent-light: rgba(37, 99, 235, 0.15);
-    --accent-rgb: 37, 99, 235;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --accent-light: rgba(59, 130, 246, 0.16);
+    --accent-rgb: 59, 130, 246;
     --border: #334155;
     --border-focus: #475569;
     --text-primary: #f8fafc;
@@ -23,6 +23,11 @@
     --sop-color: #2563eb;
     --pos-color: #7c3aed;
     
+    /* Quiet surface behind circuits, tables, waveforms and code */
+    --canvas: #162032;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+    --font-sans: 'Outfit', sans-serif;
+
     /* Layout Sizes */
     --sidebar-width: 85px;
     --topbar-height: auto;
@@ -54,6 +59,7 @@
         --error-light: rgba(239, 68, 68, 0.1);
         
         /* Specific element shadows / adjustments for light mode */
+        --canvas: #fbfcfe;
         --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
         --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
         --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
@@ -77,6 +83,7 @@ html.light-mode {
     --success-light: rgba(16, 185, 129, 0.1);
     --error: #dc2626;
     --error-light: rgba(239, 68, 68, 0.1);
+    --canvas: #fbfcfe;
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
@@ -95,10 +102,10 @@ html.dark-mode {
     --bg-primary: #0f172a;
     --bg-secondary: #1e293b;
     --bg-tertiary: #0f172ab0;
-    --accent: #2563eb;
-    --accent-hover: #1d4ed8;
-    --accent-light: rgba(37, 99, 235, 0.15);
-    --accent-rgb: 37, 99, 235;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --accent-light: rgba(59, 130, 246, 0.16);
+    --accent-rgb: 59, 130, 246;
     --border: #334155;
     --border-focus: #475569;
     --text-primary: #f8fafc;
@@ -108,6 +115,10 @@ html.dark-mode {
     --success-light: rgba(16, 185, 129, 0.15);
     --error: #ef4444;
     --error-light: rgba(239, 68, 68, 0.15);
+    --canvas: #162032;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 16px 32px -8px rgba(0, 0, 0, 0.5);
 }
 
 /* Base resets & box sizing */

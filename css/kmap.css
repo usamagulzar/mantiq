@@ -1,6 +1,6 @@
 /* Algebraic Solution Styles */
-.solution-panel { padding: 18px; overflow-y: hidden; display: flex; flex-direction: column; min-height: 0; }
-.solution-content-wrapper { padding: 14px; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border); line-height: 1.6; color: var(--text-primary); overflow-y: auto; flex: 1; min-height: 0; }
+.solution-panel { overflow-y: hidden; display: flex; flex-direction: column; min-height: 0; }
+.solution-content-wrapper { padding: 14px; margin: 0; background: var(--bg-secondary); border-radius: 0; border: none; line-height: 1.6; color: var(--text-primary); overflow-y: auto; flex: 1; min-height: 0; }
 .solution-empty { color: var(--text-muted); font-style: italic; }
 
 /* Single-variable KMAP unavailability notice */
@@ -30,10 +30,7 @@
     justify-content: center;
     text-align: center;
     padding: 10px 12px;
-    margin-top: 12px;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    border-top: 1px solid var(--border);
     font-size: 12px;
     line-height: 1.4;
     color: var(--text-secondary);

@@ -182,50 +182,16 @@
     </style>
 
     <link rel="stylesheet" href="css/fonts.css?v=2.0.3">
-    <link rel="stylesheet" href="css/vars.css?v=2.0.3">
-    <link rel="stylesheet" href="css/layout.css?v=2.0.3">
-    <link rel="stylesheet" href="css/topbar.css?v=2.0.3">
-    <link rel="stylesheet" href="css/panels.css?v=2.0.3">
-    <link rel="stylesheet" href="css/solution.css?v=2.0.3">
-    <link rel="stylesheet" href="css/views.css?v=2.0.3">
-    <link rel="stylesheet" href="css/kmap.css?v=2.0.3">
-    <link rel="stylesheet" href="css/about.css?v=2.0.3">
-    <link rel="stylesheet" href="css/responsive.css?v=2.0.3">
+    <link rel="stylesheet" href="css/vars.css?v=2.3.0">
+    <link rel="stylesheet" href="css/layout.css?v=2.3.0">
+    <link rel="stylesheet" href="css/topbar.css?v=2.3.0">
+    <link rel="stylesheet" href="css/panels.css?v=2.3.0">
+    <link rel="stylesheet" href="css/solution.css?v=2.3.0">
+    <link rel="stylesheet" href="css/views.css?v=2.3.0">
+    <link rel="stylesheet" href="css/kmap.css?v=2.3.0">
+    <link rel="stylesheet" href="css/about.css?v=2.3.0">
+    <link rel="stylesheet" href="css/responsive.css?v=2.3.0">
     <link rel="stylesheet" href="css/integrity.css?v=1.0.2">
-  
-<style id="circuit-settings-styles">
-.circuit-settings-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: 1px solid var(--border-color, rgba(255,255,255,0.12));
-  border-radius: 6px;
-  padding: 4px 6px;
-  cursor: pointer;
-  color: var(--text-secondary, #aaa);
-  transition: background 0.15s, color 0.15s;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-}
-.circuit-settings-btn:hover {
-  background: var(--glass-bg, rgba(255,255,255,0.06));
-  color: var(--text-primary, #fff);
-}
-.ic-label {
-  font-size: 9px;
-  font-family: 'Outfit', monospace, sans-serif;
-  fill: var(--accent-color, #7c8cf8);
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  pointer-events: none;
-  transition: opacity 0.2s;
-}
-.hide-ic-labels .ic-label {
-  display: none;
-}
-</style>
-
 </head>
 
   <body>
@@ -349,7 +315,7 @@
                             <text x="16.5" y="17.5" font-size="5.5" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle" font-family="'Outfit', sans-serif">0</text>
                         </svg>
                     </div>
-                    <span class="tooltip">KMAP</span>
+                    <span class="tooltip">K-Map</span>
                 </button>
                 <button class="nav-btn" data-view="3" id="btn-view-table">
                     <div class="nav-icon-wrapper">
@@ -521,7 +487,7 @@
                     <div class="wave-panel glass-panel">
                         <div class="panel-header">
                             <div class="panel-title-group">
-                                <h2>Waveform Diagram</h2>
+                                <h2>Waveform</h2>
                                 <button class="concept-info-btn" data-concept="waveform" aria-label="What is this?">?</button>
                             </div>
                             <div class="panel-actions">
@@ -653,7 +619,7 @@
                         <div class="code-scroll-wrapper">
                             <pre><code id="gate-level-code"></code></pre>
                         </div>
-                        <div class="panel-footer" style="display: flex; align-items: center; justify-content: flex-end; margin-top: 10px; flex-shrink: 0;">
+                        <div class="panel-footer">
                             <div class="pill-toggle verilog-tb-toggle" id="gate-tb-pill" data-state="tb">
                                 <div class="pill-slider"></div>
                                 <button class="pill-option active" data-val="tb" title="Include testbench">Testbench</button>
@@ -681,7 +647,7 @@
                         <div class="code-scroll-wrapper">
                             <pre><code id="dataflow-code"></code></pre>
                         </div>
-                        <div class="panel-footer" style="display: flex; align-items: center; justify-content: flex-end; margin-top: 10px; flex-shrink: 0;">
+                        <div class="panel-footer">
                             <div class="pill-toggle verilog-tb-toggle" id="dataflow-tb-pill" data-state="tb">
                                 <div class="pill-slider"></div>
                                 <button class="pill-option active" data-val="tb" title="Include testbench">Testbench</button>
@@ -699,11 +665,7 @@
                                 <button class="concept-info-btn" data-concept="circuit_diagram" aria-label="What is this?">?</button>
                             </div>
                             <div class="panel-actions">
-                                <div class="ic-badge" style="display:none; font-size: 12px; font-weight:600; color:var(--accent-color); background: var(--glass-bg, rgba(255,255,255,0.06)); padding: 4px 8px; border-radius: 12px; margin-right: 8px; border: 1px solid var(--border-color); white-space:nowrap; align-items:center;">🔌 <span class="ic-count-num">0</span> ICs</div>
-  <button class="circuit-settings-btn toggle-ic-labels-btn" title="Toggle IC Labels" style="display:none; margin-right: 8px;" aria-label="Toggle Labels">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-  </button>
-  <button class="circuit-settings-btn" id="btn-settings-orig" title="Circuit Settings" aria-label="Circuit Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+                                <button class="circuit-settings-btn" id="btn-settings-orig" title="Circuit Settings" aria-label="Circuit Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
                                 <button id="export-circuit-png-orig" class="action-link-btn" title="Export PNG">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                                     <span>Export PNG</span>
@@ -730,11 +692,7 @@
                                 <button class="concept-info-btn" data-concept="circuit_diagram" aria-label="What is this?">?</button>
                             </div>
                             <div class="panel-actions">
-                                <div class="ic-badge" style="display:none; font-size: 12px; font-weight:600; color:var(--accent-color); background: var(--glass-bg, rgba(255,255,255,0.06)); padding: 4px 8px; border-radius: 12px; margin-right: 8px; border: 1px solid var(--border-color); white-space:nowrap; align-items:center;">🔌 <span class="ic-count-num">0</span> ICs</div>
-  <button class="circuit-settings-btn toggle-ic-labels-btn" title="Toggle IC Labels" style="display:none; margin-right: 8px;" aria-label="Toggle Labels">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-  </button>
-  <button class="circuit-settings-btn" id="btn-settings-simp" title="Circuit Settings" aria-label="Circuit Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+                                <button class="circuit-settings-btn" id="btn-settings-simp" title="Circuit Settings" aria-label="Circuit Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
                                 <button id="export-circuit-png-simp" class="action-link-btn" title="Export PNG">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                                     <span>Export PNG</span>
@@ -759,17 +717,13 @@
                 <!-- Interactive PCB Simulation Container -->
                 <div id="simulation-container" class="view-hidden">
                     <div class="circuit-panel glass-panel" id="original-sim-panel" style="position: relative;">
-                        <div class="panel-header" style="justify-content: space-between;">
+                        <div class="panel-header">
                             <div class="panel-title-group">
                                 <h2>Original PCB Simulation</h2>
                                 <button class="concept-info-btn" data-concept="simulation" aria-label="What is this?">?</button>
                             </div>
                             <div class="panel-actions">
-                                <div class="ic-badge" style="display:none; font-size: 12px; font-weight:600; color:var(--accent-color); background: var(--glass-bg, rgba(255,255,255,0.06)); padding: 4px 8px; border-radius: 12px; margin-right: 8px; border: 1px solid var(--border-color); white-space:nowrap; align-items:center;">🔌 <span class="ic-count-num">0</span> ICs</div>
-  <button class="circuit-settings-btn toggle-ic-labels-btn" title="Toggle IC Labels" style="display:none; margin-right: 8px;" aria-label="Toggle Labels">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-  </button>
-  <button class="circuit-settings-btn" id="btn-settings-sim-orig" title="Circuit Settings" aria-label="Circuit Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+                                <button class="circuit-settings-btn" id="btn-settings-sim-orig" title="Circuit Settings" aria-label="Circuit Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
                                 </div>
                         </div>
                         <div class="circuit-scroll-wrapper" id="original-sim-scroll"></div>
@@ -786,17 +740,13 @@
                         </div>
                     </div>
                     <div class="circuit-panel glass-panel" id="simplified-sim-panel" style="position: relative;">
-                        <div class="panel-header" style="justify-content: space-between;">
+                        <div class="panel-header">
                             <div class="panel-title-group">
                                 <h2>Simplified PCB Simulation</h2>
                                 <button class="concept-info-btn" data-concept="simulation" aria-label="What is this?">?</button>
                             </div>
                             <div class="panel-actions">
-                                <div class="ic-badge" style="display:none; font-size: 12px; font-weight:600; color:var(--accent-color); background: var(--glass-bg, rgba(255,255,255,0.06)); padding: 4px 8px; border-radius: 12px; margin-right: 8px; border: 1px solid var(--border-color); white-space:nowrap; align-items:center;">🔌 <span class="ic-count-num">0</span> ICs</div>
-  <button class="circuit-settings-btn toggle-ic-labels-btn" title="Toggle IC Labels" style="display:none; margin-right: 8px;" aria-label="Toggle Labels">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-  </button>
-  <button class="circuit-settings-btn" id="btn-settings-sim-simp" title="Circuit Settings" aria-label="Circuit Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+                                <button class="circuit-settings-btn" id="btn-settings-sim-simp" title="Circuit Settings" aria-label="Circuit Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
                                 </div>
                         </div>
                         <div class="circuit-scroll-wrapper" id="simplified-sim-scroll"></div>
@@ -1514,22 +1464,21 @@
     </div>
 
     <script src="js/three.min.js?v=2.2.12"></script>
-    <script src="js/svg-icons.js?v=2.2.12"></script>
-    <script src="js/worker-bridge.js?v=2.2.12"></script>
-    <script src="js/zoom-pan.js?v=2.2.12"></script>
-    <script src="js/xor-detector.js?v=2.2.12"></script>
-    <script src="js/circuit-recognizer.js?v=2.2.12"></script>
-    <script src="js/ui-core.js?v=2.2.12"></script>
-    <script src="js/truth-table.js?v=2.2.12"></script>
-    <script src="js/circuit.js?v=2.2.12"></script>
-    <script src="js/simulation.js?v=2.2.12"></script>
-    <script src="js/kmap.js?v=2.2.12"></script>
-    <script src="js/solution-renderer.js?v=2.2.12"></script>
-    <script src="js/ast-prover.js?v=2.2.12"></script>
-    <script src="js/app-core.js?v=2.2.12"></script>
-    <script src="js/rule-modal.js?v=2.2.12"></script>
-    <script src="js/modals-events.js?v=2.2.12"></script>
-    <script src="js/tutorial.js?v=2.2.12"></script>
+    <script src="js/svg-icons.js?v=2.3.0"></script>
+    <script src="js/worker-bridge.js?v=2.3.0"></script>
+    <script src="js/zoom-pan.js?v=2.3.0"></script>
+    <script src="js/xor-detector.js?v=2.3.0"></script>
+    <script src="js/circuit-recognizer.js?v=2.3.0"></script>
+    <script src="js/ui-core.js?v=2.3.0"></script>
+    <script src="js/truth-table.js?v=2.3.0"></script>
+    <script src="js/circuit.js?v=2.3.0"></script>
+    <script src="js/simulation.js?v=2.3.0"></script>
+    <script src="js/kmap.js?v=2.3.0"></script>
+    <script src="js/solution-renderer.js?v=2.3.0"></script>
+    <script src="js/app-core.js?v=2.3.0"></script>
+    <script src="js/rule-modal.js?v=2.3.0"></script>
+    <script src="js/modals-events.js?v=2.3.0"></script>
+    <script src="js/tutorial.js?v=2.3.0"></script>
     <script src="js/html2canvas.min.js"></script>
 
     <!-- Register the service worker so the app actually caches assets and works offline -->
@@ -1557,32 +1506,23 @@
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
     </div>
-    <div class="modal-body" style="display:flex; flex-direction:column; gap:16px;">
-      <div class="input-group">
-        <label style="font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; display: block;">Gate Implementation</label>
-        <select class="impl-select" id="dialog-impl-select" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-primary); outline: none; cursor: pointer;">
-          <option value="0" selected>Default (AND / OR / NOT)</option>
-          <option value="1">NAND-NAND</option>
-          <option value="2">NOR-NOR</option>
-          <option value="3">Minimal IC (AST Prover)</option>
-        </select>
-      </div>
-      <div class="input-group" id="dialog-ic-family-group" style="display: none;">
-        <label style="font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; display: block;">IC Family</label>
-        <select class="family-select" id="dialog-family-select" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-primary); outline: none; cursor: pointer;">
-          <option value="TTL" selected>TTL (74xx)</option>
-          <option value="LS-TTL">LS-TTL (74LSxx)</option>
-          <option value="CMOS">CMOS (CD4000)</option>
-        </select>
-      </div>
-      <div class="input-group">
-        <label style="font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; display: block;">Max Fan-In</label>
-        <select class="fanin-select" id="dialog-fanin-select" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-primary); outline: none; cursor: pointer;">
-          <option value="2">2 Inputs</option>
-          <option value="3">3 Inputs</option>
-          <option value="4" selected>4 Inputs</option>
-        </select>
-      </div>
+    <div class="modal-body">
+      <fieldset class="setting-group">
+        <legend>Build circuits with</legend>
+        <div class="segmented">
+          <label><input type="radio" name="gate-impl" value="0" checked><span>AND/OR/NOT</span></label>
+          <label><input type="radio" name="gate-impl" value="1"><span>NAND only</span></label>
+          <label><input type="radio" name="gate-impl" value="2"><span>NOR only</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="setting-group">
+        <legend>Most inputs per gate</legend>
+        <div class="segmented">
+          <label><input type="radio" name="max-fanin" value="2"><span>2</span></label>
+          <label><input type="radio" name="max-fanin" value="3"><span>3</span></label>
+          <label><input type="radio" name="max-fanin" value="4" checked><span>4</span></label>
+        </div>
+      </fieldset>
     </div>
   </div>
 </div>

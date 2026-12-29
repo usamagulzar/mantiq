@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mantiq-cache-v2.2.70'; // bumped to drop marketing page from cache
+const CACHE_NAME = 'mantiq-cache-v2.3.0';
 
 const urlsToCache = [
   './app.html',
@@ -15,6 +15,7 @@ const urlsToCache = [
   './icons/icon-maskable-512.png',
   './icons/icon.svg',
   './wasm/mantiq-worker.js',
+  './wasm/universal-gates.js',
   './wasm/index.js',
   './wasm/index.wasm',
   // App CSS

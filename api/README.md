@@ -181,5 +181,5 @@ Found by testing the compiled `wasm/index.wasm` against an independent oracle (t
 
 ## Other limits
 
-- No algebraic-proof endpoint: that logic lives in browser JS (`js/ast-prover.js`), and the "Minimal IC" mode (3) is JS-side too. `steps` is the engine's Quine-McCluskey trace.
+- No algebraic-proof endpoint: the API doesn't run it. `steps` is the engine's Quine-McCluskey trace.
 - Rate limiting is in-memory and per process. Use a gateway for multi-instance deploys.
