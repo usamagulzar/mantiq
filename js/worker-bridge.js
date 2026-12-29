@@ -88,14 +88,15 @@ const VIEW_FIELDS_JS = {
     2: ['kMapJSON'],                                    // KMAP
     3: ['truthTableJSON', 'kMapJSON'],                  // TRUTHTABLE
     4: ['verilogGate', 'verilogDataflow', 'kMapJSON'],  // VERILOG
-    5: ['kMapJSON']                                     // SOLUTION
+    5: ['kMapJSON'],                                    // SOLUTION
+    6: ['kMapJSON']                                     // BREADBOARD
 };
 
 /** Heavy fields known-fresh for the current expression/result. Reset on every content-changing snapshot. */
 const _freshFields = new Set();
 
 /** Spawn the worker that hosts the WASM engine. */
-const _worker = new Worker('wasm/mantiq-worker.js?v=2.5.1');
+const _worker = new Worker('wasm/mantiq-worker.js?v=2.6.0');
 
 _worker.onmessage = function (event) {
     const msg = event.data;

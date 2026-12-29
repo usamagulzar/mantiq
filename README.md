@@ -78,6 +78,7 @@ Mantiq is also a fully installable **Progressive Web App**, so it keeps working,
 | **Truth Tables** | Instantly generated, fully interactive truth tables with minterm/maxterm indices. |
 | **Circuit Diagrams** | A clean, auto-routed logic gate schematic generated straight from your expression. |
 | **Live Simulation** | Flip input switches and watch signal states and output LEDs update in real time through the actual gate network. |
+| **Breadboard Wiring** | Find the fewest 74-series chips for your function and get them placed and wired on a breadboard, powered by BreadWeaver. |
 | **Verilog Export** | Generate ready-to-drop-in Verilog HDL from your simplified logic in one click. |
 | **Light & Dark Mode** | A polished interface that adapts to your system theme, with a manual override. |
 | **Installable PWA** | Add Mantiq to your home screen and use it completely offline — no server round-trips, ever. |
@@ -135,6 +136,7 @@ Mantiq will then launch in its own window and work fully offline.
 3. **Explore the views** from the sidebar:
    - **Simulation** — interact with a live gate-level simulation of your circuit.
    - **Diagram** — inspect the auto-generated schematic.
+   - **Breadboard** — see which chips to use and where every wire goes.
    - **Verilog** — copy or download generated HDL.
    - **KMAP** — see the grouped Karnaugh map.
    - **Truth Table** — view every input/output combination.

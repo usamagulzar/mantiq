@@ -68,7 +68,7 @@ var Module = {
 
     locateFile: function (path) {
         if (path.endsWith('.wasm')) {
-            return path + '?v=2.5.1';
+            return path + '?v=2.6.0';
         }
         return path;
     }
@@ -76,7 +76,7 @@ var Module = {
 
 // Load the Emscripten-generated glue.
 // Path is relative to the worker location (mantiq-main/wasm/).
-importScripts('./index.js?v=2.5.1');
+importScripts('./index.js?v=2.6.0');
 
 let g_addTestbenchGate = true;
 let g_addTestbenchDataflow = true;
@@ -109,7 +109,8 @@ const VIEW_FIELDS = {
     2: ['kMapJSON'],                        // KMAP
     3: ['truthTableJSON'],                  // TRUTHTABLE
     4: ['verilogGate', 'verilogDataflow'],  // VERILOG
-    5: []                                   // SOLUTION — no heavy field needed
+    5: [],                                  // SOLUTION — no heavy field needed
+    6: ['kMapJSON']                         // BREADBOARD
 };
 
 /**

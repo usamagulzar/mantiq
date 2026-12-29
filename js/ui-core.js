@@ -863,6 +863,7 @@ function sortBooleanExpression(expr) {
             else if (viewMode === '0' && typeof renderHTMLSimulation === 'function') renderHTMLSimulation(false);
             else if (viewMode === '2' && typeof renderHTMLKMap === 'function') renderHTMLKMap();
             else if (viewMode === '5' && typeof renderSolutionView === 'function') renderSolutionView();
+            else if (viewMode === '6') renderBreadboard();
         }
     }
 }
@@ -928,6 +929,7 @@ function handleViewChange(viewMode) {
         sim: document.getElementById('simulation-container'),
         kmap: document.getElementById('kmap-container'),
         solution: document.getElementById('solution-container'),
+        breadboard: document.getElementById('breadboard-container'),
         canvas: document.getElementById('canvas')
     };
 
@@ -967,6 +969,9 @@ function handleViewChange(viewMode) {
         } else if (viewMode === 5) {
             show('solution');
             if (typeof renderSolutionView === 'function') renderSolutionView();
+        } else if (viewMode === 6) {
+            show('breadboard');
+            renderBreadboard();
         } else {
             show('canvas');
         }

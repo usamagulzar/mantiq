@@ -8,6 +8,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **Breadboard** view: finds the fewest 74-series chips for a function, places them on a
+  breadboard and lists every wire. It runs offline, powered by BreadWeaver.
 - In-app **About Mantiq** page, accessible from the Help FAB, giving a user- and
   student-facing overview of the app's features, quick-start steps, and links.
 - Standard open-source repository documentation: `README.md`, `LICENSE`, `CONTRIBUTING.md`,
