@@ -1,7 +1,7 @@
 // Bump on every release, together with every ?v= in app.html, js/worker-bridge.js,
 // js/breadboard.js, wasm/mantiq-worker.js and wasm/breadweaver-worker.js. A file is only served to a page that asks for its own
 // version, so files of two releases never run together.
-const VERSION = '2.6.0';
+const VERSION = '2.7.0';
 const CACHE_NAME = `mantiq-cache-v${VERSION}`;
 
 const urlsToCache = [
@@ -56,6 +56,7 @@ const urlsToCache = [
   `./js/simulation.js?v=${VERSION}`,
   `./js/kmap.js?v=${VERSION}`,
   `./js/breadboard.js?v=${VERSION}`,
+  `./js/learn-content.js?v=${VERSION}`,
   `./js/tutorial.js?v=${VERSION}`,
   `./js/html2canvas.min.js?v=${VERSION}`,
 ];

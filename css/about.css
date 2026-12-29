@@ -334,13 +334,26 @@
     min-height: 0;
 }
 
-.comparison-intro p {
+.why-list {
+    display: grid;
+    gap: 14px;
+}
+
+.why-list h3 {
+    margin-bottom: 2px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.why-list p {
     font-size: 14px;
-    color: var(--text-secondary);
     line-height: 1.6;
+    color: var(--text-secondary);
 }
 
 .comparison-table-wrap {
+    flex-shrink: 0;
     overflow-x: hidden; /* Prevent horizontal scroll on mobile */
     border-radius: 10px;
     border: 1px solid var(--border);
@@ -368,15 +381,6 @@
     letter-spacing: 0.05em;
 }
 
-.comparison-table th.mantiq-col {
-    color: var(--accent);
-    background: var(--accent-light);
-}
-
-.comparison-table th.feat-col {
-    width: 35%;
-}
-
 .comparison-table tbody tr:hover {
     background: rgba(var(--accent-rgb), 0.04);
 }
@@ -394,22 +398,6 @@
     font-weight: 600;
 }
 
-.comparison-table td.cross {
-    color: var(--error);
-    font-weight: 500;
-    opacity: 0.7;
-}
-
-.comparison-table td.partial {
-    color: #f59e0b;
-    font-weight: 500;
-}
-
-.comparison-table td.mantiq-col,
-.comparison-table th.mantiq-col {
-    background: var(--accent-light);
-}
-
 .comparison-note {
     padding: 14px 16px;
     border-radius: 10px;
@@ -421,56 +409,6 @@
     font-size: 13px;
     line-height: 1.6;
     color: var(--text-secondary);
-}
-
-/* Responsive Table */
-@media (max-width: 640px) {
-    .comparison-table thead {
-        display: none;
-    }
-    .comparison-table, .comparison-table tbody, .comparison-table tr, .comparison-table td {
-        display: block;
-        width: 100%;
-        box-sizing: border-box;
-    }
-    .comparison-table tr {
-        border-bottom: 4px solid var(--bg-secondary);
-    }
-    .comparison-table tr:last-child {
-        border-bottom: none;
-    }
-    .comparison-table td {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        text-align: right;
-        border-bottom: 1px solid var(--border);
-        padding: 10px 14px;
-    }
-    .comparison-table td:last-child {
-        border-bottom: none;
-    }
-    .comparison-table td::before {
-        content: attr(data-label);
-        font-weight: 600;
-        text-align: left;
-        color: var(--text-primary);
-        flex-shrink: 0;
-        margin-right: 12px;
-    }
-    .comparison-table td.feat-cell {
-        background: var(--bg-tertiary);
-        font-weight: 700;
-        color: var(--text-primary);
-        justify-content: center;
-        text-align: center;
-        text-transform: uppercase;
-        font-size: 12px;
-        letter-spacing: 0.05em;
-    }
-    .comparison-table td.feat-cell::before {
-        display: none;
-    }
 }
 
 /* ==========================================================================

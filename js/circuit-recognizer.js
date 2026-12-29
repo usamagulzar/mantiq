@@ -96,7 +96,7 @@ _reg(2, [1,2], {
     howItWorks: 'The XOR operation checks for inequality. If both inputs are the same (00 or 11), output is 0. If they differ (01 or 10), output is 1. This makes it perfect for checking whether the total count of 1s is odd.',
     canonicalExpr: "A ⊕ B",
     useCases: ['Parity bit generation in serial data transmission (UART, SPI)', 'CRC (Cyclic Redundancy Check) error detection', 'Bitwise difference detection', 'Half adder SUM output'],
-    funFact: 'XOR is the fundamental building block of all parity circuits. A chain of XOR gates can check the parity of any number of bits in a single logic level.'
+    funFact: 'XOR is the fundamental building block of all parity circuits. Chain or stack them, and you can check the parity of any number of bits.'
 });
 
 // 2-var Even Parity (XNOR)
@@ -106,9 +106,9 @@ _reg(2, [0,3], {
     category: 'Parity / Comparator',
     description: 'This is a 2-input XNOR gate. Its output is 1 when both inputs are equal (both 0 or both 1). It detects even parity — when the number of 1s is even (0 or 2).',
     howItWorks: 'XNOR is the complement of XOR. It outputs 1 for matching inputs (00→1, 11→1) and 0 for different inputs (01→0, 10→0). This makes it an equality detector for single bits.',
-    canonicalExpr: "A ⊙ B  (equivalently: (AB + A'B')",
+    canonicalExpr: "A ⊙ B = AB + A'B'",
     useCases: ['Bit-level equality comparison', 'Even parity checking', 'Detecting matching bits in error correction', '1-bit magnitude comparator (A = B output)'],
-    funFact: 'XNOR is also called the "equivalence gate." Cascading N XNOR gates gives a circuit that outputs 1 only when all N inputs are equal — useful in N-bit comparators.'
+    funFact: 'XNOR is also called the "equivalence gate." To compare two N-bit numbers, use one XNOR per bit pair and AND the results.'
 });
 
 // 3-var Odd Parity
@@ -129,10 +129,10 @@ _reg(3, [0,3,5,6], {
     subtitle: 'Output is 1 when count of 1s is even',
     category: 'Parity',
     description: 'This 3-input parity circuit outputs 1 when an even number of inputs are 1 (0 or 2 ones). It is the complement of the odd parity function.',
-    howItWorks: "Even parity = NOT(Odd parity). It can be built as (A⊕B⊕C)' or equivalently A⊙B⊙C — a cascade of XNOR gates checking for even count.",
-    canonicalExpr: "A ⊙ B ⊙ C  (equivalently: (A ⊕ B ⊕ C)')",
-    useCases: ['Even parity bit generation for data integrity', 'Error detection in memory with even-parity scheme', 'Fault detection in safety-critical systems'],
-    funFact: 'Even parity was historically favored by IBM mainframes. USB uses a variant of parity called CRC, which is a polynomial extension of XOR parity checks.'
+    howItWorks: "Even parity = NOT(Odd parity). It can be built as (A⊕B⊕C)': one XOR gate followed by one XNOR gate. Two XNOR gates in a row would not work, because (A⊙B)⊙C is the odd parity function.",
+    canonicalExpr: "(A ⊕ B ⊕ C)'",
+    useCases: ['Checking a word that should have an even number of 1s', 'Error detection in memory with even-parity scheme', 'Fault detection in safety-critical systems'],
+    funFact: 'Adding this output to the three inputs gives four bits with an odd number of 1s. That is how an odd parity bit is made.'
 });
 
 // 4-var Odd Parity
@@ -144,7 +144,7 @@ _reg(4, [1,2,4,7,8,11,13,14], {
     howItWorks: 'Computed as A⊕B⊕C⊕D. The result is 1 for odd Hamming weight inputs. The K-map for this function has a distinctive checkerboard pattern.',
     canonicalExpr: "A ⊕ B ⊕ C ⊕ D",
     useCases: ['4-bit parity bit generation (e.g., DRAM parity)', 'Hamming(7,4) code syndrome computation', 'Nibble-level error detection in data buses'],
-    funFact: 'The K-map of any XOR function shows a perfect checkerboard pattern — no two adjacent cells ever have the same value. This is why XOR functions cannot be minimized beyond their canonical form.'
+    funFact: 'The K-map of any XOR function shows a perfect checkerboard pattern — no two adjacent cells ever have the same value. With no neighbouring 1s there is nothing to group, so its SOP form cannot be shortened.'
 });
 
 // 4-var Even Parity
@@ -153,10 +153,10 @@ _reg(4, [0,3,5,6,9,10,12,15], {
     subtitle: 'Output is 1 when count of 1s is even',
     category: 'Parity',
     description: 'This 4-input parity circuit outputs 1 when the number of 1s among the four inputs is even (0, 2, or 4). It is the complement of the 4-input odd parity.',
-    howItWorks: "Built as (A⊕B⊕C⊕D)' or equivalently as a chain of XNOR gates. Even parity adds a check bit so the total number of 1s in the data word plus parity bit is always even.",
+    howItWorks: "Built as (A⊕B⊕C⊕D)' or equivalently as a chain of XNOR gates. A receiver can use it to check that a word sent with even parity still has an even number of 1s.",
     canonicalExpr: "A ⊙ B ⊙ C ⊙ D",
-    useCases: ['Even parity generation for 4-bit data nibbles', 'RAID-like XOR parity for storage arrays', 'Nibble error detection in communication protocols'],
-    funFact: 'Even parity is the default in many serial protocols like RS-232. The parity bit is computed exactly with this circuit.'
+    useCases: ['Checking 4-bit words for even parity', 'Error detection in communication protocols'],
+    funFact: 'A parity check notices any single flipped bit, but two flipped bits cancel out and go unnoticed.'
 });
 
 // 5-var Odd Parity
@@ -167,7 +167,7 @@ _reg(5, [1,2,4,7,8,11,13,14,16,19,21,22,25,26,28,31], {
     description: 'A 5-input odd parity generator outputting 1 whenever the total number of 1s among five inputs is odd. Implemented with four cascaded XOR gates.',
     howItWorks: 'A⊕B⊕C⊕D⊕E. The XOR chain grows linearly — each additional input just needs one more gate. The 5-input version has 16 minterms out of 32, exactly half.',
     canonicalExpr: "A ⊕ B ⊕ C ⊕ D ⊕ E",
-    useCases: ['5-bit Hamming code parity bit generation', 'CRC-5 error detection schemes', '32-bit word parity in early microprocessors'],
+    useCases: ['Parity bits in Hamming codes', 'Parity over a group of five signals'],
     funFact: 'For any N-input XOR function, exactly half of all possible input combinations produce a 1 output. This makes XOR a balanced Boolean function — a key property in cryptography.'
 });
 
@@ -269,7 +269,7 @@ _reg(3, [3,5,6,7], {
     description: 'This is both the Carry-out of a Full Adder and the 3-input Majority function. Output is 1 when at least 2 of the 3 inputs are 1.',
     howItWorks: 'Carry-out = AB + ACin + BCin. The carry is produced whenever any two or more of the inputs are 1. This is also the definition of the majority function: the output equals the value held by the majority of inputs.',
     canonicalExpr: "Cout = AB + AC + BC",
-    useCases: ['Carry propagation in binary adders', '3-of-3 voting circuits (triple modular redundancy)', 'Fault-tolerant system design', 'Carry save adder trees'],
+    useCases: ['Carry propagation in binary adders', '2-of-3 voting circuits (triple modular redundancy)', 'Fault-tolerant system design', 'Carry save adder trees'],
     funFact: 'The 3-input majority function is one of the most studied Boolean functions in circuit theory. It is self-dual, monotone, and appears as a primitive in some logic synthesis frameworks.'
 });
 
@@ -337,7 +337,7 @@ _reg(2, [1], {
     howItWorks: "A < B ⟺ A=0 and B=1 ⟺ A'B. The single minterm at position 01 (A=0,B=1) is the only case where the smaller value wins.",
     canonicalExpr: "A < B  =  A'B",
     useCases: ['Magnitude comparator sub-circuit', 'Priority logic', 'Min-finding circuits in hardware sorters'],
-    funFact: 'Interestingly, A>B and A<B are complements of each other swapped: swap the inputs of one to get the other. This symmetry is exploited in efficient comparator IC designs.'
+    funFact: 'A>B and A<B are mirror images: swap the inputs of one to get the other. They are not complements, because both are 0 when A = B.'
 }, { exact: true });
 
 // A >= B: {0,2,3}
@@ -374,8 +374,8 @@ _reg(3, [0,1,2,4], {
     description: 'The minority function outputs 1 when fewer than half the inputs are 1 — i.e., 0 or 1 inputs are high. It is the complement of the majority function.',
     howItWorks: "Minority = (Majority)'. For 3 inputs, majority requires 2+ ones, so minority requires 0 or 1 ones. It can be written as (AB+BC+AC)'.",
     canonicalExpr: "(AB + BC + AC)'",
-    useCases: ['Fault detection — alarm when a minority of sensors trigger', 'Complement circuit of majority voter', 'Threshold logic'],
-    funFact: 'Minority and Majority functions are dual to each other. This duality means you can implement one using the other with complemented inputs/output.'
+    useCases: ['Alarm when fewer than two of three sensors agree that all is well', 'Complement circuit of majority voter', 'Threshold logic'],
+    funFact: 'Minority is the complement of majority. Because majority is self-dual, inverting all three inputs of a majority circuit also gives minority.'
 });
 
 // 5-var majority: output 1 when 3+ of 5 are 1
@@ -391,10 +391,10 @@ _reg(3, [0,1,2,4], {
         subtitle: 'Output is 1 when 3 or more inputs are 1',
         category: 'Majority / Voting',
         description: 'The 5-input majority circuit outputs 1 when at least 3 of the 5 inputs are 1. It acts as a democratic vote: the majority rules.',
-        howItWorks: 'The majority function is not minimizable to a simple canonical form for 5 inputs. It requires checking all combinations of 3 inputs being simultaneously high. Hardware implementations use a threshold element or a tree of 3-input majority gates.',
+        howItWorks: 'Its shortest SOP has one term for each way to pick 3 inputs out of 5, which makes 10 terms: ABC + ABD + ABE and so on.',
         canonicalExpr: "Maj(A,B,C,D,E) — 16 minterms",
         useCases: ['Triple Modular Redundancy (TMR) extended to 5 modules', 'Fault-tolerant computing (aerospace, nuclear systems)', 'Voting circuits in safety-critical PLCs'],
-        funFact: 'The 5-input majority function is used inside some quantum error correction codes. Its self-dual and monotone properties make it theoretically important in complexity theory.'
+        funFact: 'Majority is self-dual: invert every input and the output inverts too.'
     });
 })();
 
@@ -409,7 +409,7 @@ _reg(3, [2,3,5,7], {
     howItWorks: "Output = S'A + SB. The select line S acts as a switch: complemented to gate A through, or direct to gate B through. Both AND terms are OR'd together.",
     canonicalExpr: "Y = S'A + SB",
     useCases: ['Data bus selection in CPUs', 'Clock source selection', 'Signal routing in FPGAs', 'Implementing any Boolean function with a MUX tree', 'Dynamic configuration in SoCs'],
-    funFact: 'A single 2:1 MUX can implement any 2-input Boolean function by setting its data inputs to constants (0 or 1) and feeding the variable into the select line. MUX trees are universal logic elements.'
+    funFact: 'A single 2:1 MUX can implement any 2-input Boolean function if you connect one variable to the select line and 0, 1, the other variable or its complement to the data inputs.'
 });
 
 // ── SECTION 6: BASIC GATES (multi-input) ────────────────────────────────────
@@ -435,7 +435,7 @@ _reg(3, [1,2,3,4,5,6,7], {
     howItWorks: 'OR implements logical disjunction. The output is 0 only when all inputs are 0. For 3 inputs: Y = A+B+C.',
     canonicalExpr: "Y = A + B + C",
     useCases: ['Fault/alarm detection — any sensor triggers alert', 'Bus contention logic', 'Interrupt prioritization'],
-    funFact: 'The 3-input OR gate has the most minterms (7 of 8) of any single 3-input gate, making it a broad detector. NOR is its complement and forms a universal gate set with NOT.'
+    funFact: 'The 3-input OR gate has the most minterms (7 of 8) of any single 3-input gate, making it a broad detector. Its complement, NOR, is a universal gate on its own.'
 });
 
 // 3-input NAND: complement of 3-input AND = {0,1,2,3,4,5,6}
@@ -454,14 +454,14 @@ _reg(3, [0,1,2,3,4,5,6], {
 // Generator (3 inputs)" above - registered separately so the plain gate name
 // shows up too, not just the parity framing.
 _reg(3, [0,3,5,6], {
-    name: '3-input XNOR (Equivalence) Gate',
-    subtitle: 'Output is 1 when the inputs agree in count-parity',
+    name: '3-input XNOR Gate',
+    subtitle: 'Output is 1 when an even number of inputs are 1',
     category: 'Basic Gate',
-    description: 'A 3-input XNOR chain. Output is 1 whenever an even number of inputs are 1 (0 or 2) — the complement of a 3-input XOR chain.',
-    howItWorks: "Y = (A⊕B⊕C)' = A⊙B⊙C. Built as two cascaded XNOR gates, mirroring how a 3-input XOR is built from two cascaded XOR gates.",
-    canonicalExpr: "Y = A ⊙ B ⊙ C",
-    useCases: ['Even parity checking', 'Equivalence/comparison chains', 'Error detection circuits'],
-    funFact: 'XNOR chains and XOR chains are complements of each other bit-for-bit, but XOR is far more common in practice because parity schemes conventionally use odd parity.'
+    description: 'A 3-input XNOR gate. Output is 1 whenever an even number of inputs are 1 (0 or 2) — the complement of a 3-input XOR chain.',
+    howItWorks: "Y = (A⊕B⊕C)'. Built from one XOR gate followed by one XNOR gate.",
+    canonicalExpr: "Y = (A ⊕ B ⊕ C)'",
+    useCases: ['Even parity checking', 'Error detection circuits'],
+    funFact: 'With 3 inputs, XNOR no longer means "all equal". It is 0 for 111, because three is an odd number of 1s.'
 });
 
 // 3-input NOR: complement of 3-input OR = {0}
@@ -470,7 +470,7 @@ _reg(3, [0], {
     subtitle: 'Output is 1 only when ALL inputs are 0',
     category: 'Basic Gate',
     description: 'A 3-input NOR gate. Output is 1 only when all inputs are 0 — the complement of the OR gate. This makes it a zero/all-low detector.',
-    howItWorks: "NOR = NOT(OR). The gate fires only when its output is 'low' on all lines — it detects the all-zero state. Y = (A+B+C)'.",
+    howItWorks: "NOR = NOT(OR). The output is 1 only when every input is 0, so it detects the all-zero state. Y = (A+B+C)'.",
     canonicalExpr: "Y = (A+B+C)'",
     useCases: ['Zero-detect circuit', 'Universal gate implementation (NOR alone is complete)', 'Wired-OR bus logic', 'Static RAM bit cell logic'],
     funFact: 'Like NAND, NOR is also functionally complete. Historic early computers (e.g., Apollo Guidance Computer) used NOR gates exclusively — the entire AGC was built from a single NOR gate type.'
@@ -496,10 +496,10 @@ _reg(3, [1,2,4], {
     subtitle: 'Output is 1 when exactly one input is 1',
     category: 'Encoding / Special',
     description: 'This circuit outputs 1 when exactly one of three inputs is 1. It detects the condition where exactly one event or signal is active at a time.',
-    howItWorks: "Y = A'B'C + A'BC' + AB'C'. Check each case where exactly one variable is 1 and the others are 0. This is also the minterm set for the all-unary (one-hot) encoding.",
+    howItWorks: "Y = A'B'C + A'BC' + AB'C'. Check each case where exactly one variable is 1 and the others are 0. These are the valid one-hot codes for three signals.",
     canonicalExpr: "Y = A'B'C + A'BC' + AB'C'",
     useCases: ['One-hot encoding validity check', 'Encoder output verification', 'Mutual exclusion detection', 'Priority arbiter output check'],
-    funFact: 'One-hot encoding (exactly one bit high) is commonly used in finite state machines because it simplifies next-state logic and avoids glitches during state transitions.'
+    funFact: 'One-hot encoding (exactly one bit high) is commonly used in finite state machines because it keeps the next-state logic simple.'
 });
 
 // At-least-one (= OR): already covered above
@@ -516,10 +516,10 @@ _reg(3, [3,5,6], {
     subtitle: 'Output is 1 when exactly two inputs are 1',
     category: 'Threshold',
     description: 'Detects the condition where exactly 2 of 3 inputs are 1. This is neither a majority (≥2) nor a minority (<2) function — it is the precise 2-of-3 case.',
-    howItWorks: "Y = AB'C + ABC' + A'BC... wait: minterms 3(011), 5(101), 6(110) in ABC ordering. Y = ABC' + AB'C + A'BC. Each term captures one of the three possible 2-hot patterns.",
+    howItWorks: "Y = ABC' + AB'C + A'BC. Each term is one of the three ways to have two 1s.",
     canonicalExpr: "Y = ABC' + AB'C + A'BC",
-    useCases: ['Quorum sensing circuits', '2-out-of-3 voting (safety systems)', 'Detecting double faults in TMR', 'Threshold logic gate emulation'],
-    funFact: 'The 2-of-3 function is used in Triple Modular Redundancy (TMR) to detect when exactly 2 of 3 redundant modules agree — if only 2 agree, a fault exists in the third.'
+    useCases: ['Spotting that one of three redundant modules disagrees', 'Counting active signals'],
+    funFact: '2-out-of-3 voters in safety systems use the majority function instead, which is also 1 when all three agree.'
 });
 
 // ── SECTION 9: DECODERS / SELECTOR ───────────────────────────────────────────
@@ -548,7 +548,7 @@ _reg(1, [1], {
     howItWorks: 'Y = A. No logic transformation occurs. In practice, buffers are used to drive large capacitive loads or restore signal strength on long wires.',
     canonicalExpr: "Y = A",
     useCases: ['Signal buffering / fan-out driving', 'Clock distribution trees', 'Logic isolation between stages'],
-    funFact: 'Buffers are among the most numerous cells in a chip. A typical microprocessor die may contain millions of buffers purely for driving clock and power-supply signals.'
+    funFact: 'Buffers are among the most numerous cells in a chip. They keep signals sharp on long wires and spread the clock across the chip.'
 });
 
 // 1-var: NOT gate
@@ -629,8 +629,8 @@ _reg(4, [0,5,10,15], {
     description: 'Compares two 2-bit numbers, X = X₁X₀ and Y = Y₁Y₀, and outputs 1 only when they are equal bit-for-bit.',
     howItWorks: "Equality holds when each corresponding bit pair matches: Y = (X₁⊙Y₁)·(X₀⊙Y₀) — an AND of per-bit XNORs. This pattern extends to any bit width by ANDing more XNOR terms.",
     canonicalExpr: "Y = (X₁⊙Y₁)(X₀⊙Y₀)",
-    useCases: ['The equality output of a 74HC85-style 2-bit magnitude comparator', 'Cache tag comparison', 'Address decoding match logic'],
-    funFact: 'Wider equality comparators (8-bit, 32-bit, etc.) use exactly this same structure — one XNOR per bit position, ANDed together. It scales linearly, unlike magnitude (>,<) comparators.'
+    useCases: ['The A = B output of a magnitude comparator', 'Cache tag comparison', 'Address decoding match logic'],
+    funFact: 'Wider equality comparators (8-bit, 32-bit, etc.) use exactly this same structure — one XNOR per bit position, ANDed together.'
 });
 
 // 3-bit Equality Comparator: X2,X1,X0,Y2,Y1,Y0 → 1 iff X==Y. {0,9,18,27,36,45,54,63}
@@ -642,7 +642,7 @@ _reg(6, [0,9,18,27,36,45,54,63], {
     howItWorks: "Y = (X₂⊙Y₂)(X₁⊙Y₁)(X₀⊙Y₀) — one XNOR per bit position, ANDed together. Exactly 8 of the 64 input combinations (one per value of X, with Y forced to match) produce a 1.",
     canonicalExpr: "Y = (X₂⊙Y₂)(X₁⊙Y₁)(X₀⊙Y₀)",
     useCases: ['3-bit tag/address match logic', 'Small content-addressable memory (CAM) cells', 'Building block for wider equality comparators'],
-    funFact: 'This is the same XNOR-and-AND pattern as the 2-bit version, just one more term — equality comparators are one of the few common circuits whose complexity grows only linearly with bit width.'
+    funFact: 'This is the same XNOR-and-AND pattern as the 2-bit version, with one more term. Each extra bit adds one XNOR.'
 });
 
 // ── SECTION 13: THRESHOLD / VOTING (4 inputs) ────────────────────────────────

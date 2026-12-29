@@ -6,10 +6,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self';">
 
 <!-- SEO & Meta Tags (mirrored from the app's own index.html, now app.html) -->
-<meta name="description" content="An advanced and intuitive logic circuit visualizer, simulator, and Boolean algebra solver. Master K-Maps, logic gates, Verilog, and beyond.">
+<meta name="description" content="Free K-map solver and Boolean algebra simplifier. Get step-by-step proofs, truth tables, circuits, breadboard wiring and Verilog from any logic expression. Works offline.">
 <meta name="theme-color" content="#135494">
 <link rel="canonical" href="https://mantiq.usamagulzar.com/">
-<title>Mantiq - Turn Your Logic into Life</title>
+<title>Mantiq - K-Map Solver, Boolean Algebra Proofs and Logic Circuits</title>
 
 <!-- Icons (shared with the app, from the repo's /icons folder) -->
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
@@ -21,14 +21,14 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mantiq.usamagulzar.com/">
 <meta property="og:title" content="Mantiq - Turn Your Logic into Life">
-<meta property="og:description" content="An advanced and intuitive logic circuit visualizer, simulator, and Boolean algebra solver. Master K-Maps, logic gates, Verilog, and beyond.">
+<meta property="og:description" content="Free K-map solver and Boolean algebra simplifier. Get step-by-step proofs, truth tables, circuits, breadboard wiring and Verilog from any logic expression. Works offline.">
 <meta property="og:image" content="https://mantiq.usamagulzar.com/banner.jpg">
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image">
 <meta property="twitter:url" content="https://mantiq.usamagulzar.com/">
 <meta property="twitter:title" content="Mantiq - Turn Your Logic into Life">
-<meta property="twitter:description" content="An advanced and intuitive logic circuit visualizer, simulator, and Boolean algebra solver. Master K-Maps, logic gates, Verilog, and beyond.">
+<meta property="twitter:description" content="Free K-map solver and Boolean algebra simplifier. Get step-by-step proofs, truth tables, circuits, breadboard wiring and Verilog from any logic expression. Works offline.">
 <meta property="twitter:image" content="https://mantiq.usamagulzar.com/banner.jpg">
 
 <!-- Preload critical fonts to eliminate FOUT -->
@@ -51,7 +51,9 @@
 
     <nav class="nav__links" aria-label="Primary">
       <a href="#views">What it does</a>
-      <a href="#showcase">See it in action</a>
+      <a href="#showcase">See it</a>
+      <a href="app#learn">Learn</a>
+      <a href="#why">Why Mantiq</a>
       <a href="#formats">Formats</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -71,7 +73,9 @@
 
   <div class="mobile-menu" id="mobileMenu">
     <a href="#views">What it does</a>
-    <a href="#showcase">See it in action</a>
+    <a href="#showcase">See it</a>
+      <a href="app#learn">Learn</a>
+      <a href="#why">Why Mantiq</a>
     <a href="#formats">Formats</a>
     <a href="#faq">FAQ</a>
     <div style="display:flex; flex-direction:column; gap:8px; padding-top:4px;">
@@ -93,9 +97,8 @@
     </div>
 
     <h1 class="sr-only">Mantiq: Free K-Map Solver and Boolean Algebra Simplifier for Digital Logic Design (DLD) and Discrete Math</h1>
-    <p class="lede">A free, offline-capable logic workbench: type an expression and get a
-    simplified result, a step-by-step proof, a Karnaugh map, a truth table, a live circuit
-    simulation, and Verilog, all in your browser.</p>
+    <p class="lede">Type a logic expression and see it simplified, proved step by step, mapped,
+    simulated and wired up on a breadboard. Free, and it works offline.</p>
 
     <div class="hero__quicklinks">
       <span class="hero__quicklinks-label">Quick K-Map:</span>
@@ -103,7 +106,7 @@
       <a class="pill-link pill-link--sm" href="app#expr=KMAP(4)" target="_blank" rel="noopener">4 Var</a>
       <a class="pill-link pill-link--sm" href="app#expr=KMAP(5)" target="_blank" rel="noopener">5 Var</a>
       <span class="divider hide-on-mobile" aria-hidden="true"></span>
-      <a class="pill-link pill-link--sm hide-on-mobile" href="#formats">Learn Formats</a>
+      <a class="pill-link pill-link--sm hide-on-mobile" href="app#learn">Lessons</a>
     </div>
 
     <div class="hero__cta">
@@ -123,22 +126,20 @@
   <section class="about wrap" id="about">
     <div class="section-head">
       <p class="eyebrow">What's Mantiq?</p>
-      <h2>A logic workbench that fits in a browser tab.</h2>
-      <p class="section-sub">Type a Boolean expression, a minterm list, or a K-Map size, and get
-      a minimized SOP/POS result, a step-by-step proof, a Karnaugh map, a truth table, a live
-      simulated circuit, and exportable Verilog, computed instantly and entirely on your own
-      device.</p>
+      <h2>A workbench for digital logic.</h2>
+      <p class="section-sub">Mantiq (منطق) means <i>logic</i> in Arabic and Urdu. It is made for
+      Digital Logic Design and Discrete Mathematics: the subjects where you simplify an
+      expression on paper and then wonder whether it is right. Type it in, and check every step.</p>
     </div>
   </section>
 
-  <!-- ============ SIDEBAR VIEWS ============ -->
+  <!-- ============ VIEWS ============ -->
   <section class="views wrap" id="views">
     <div class="section-head">
-      <p class="eyebrow">What you can do</p>
-      <h2>One expression. Six views, all in sync.</h2>
-      <p class="section-sub">These are the exact tabs in Mantiq's sidebar. Every one of them
-      reads from the same simplification engine, so your proof, map, circuit, and Verilog
-      never disagree with each other.</p>
+      <p class="eyebrow">What it does</p>
+      <h2>One expression, seven views.</h2>
+      <p class="section-sub">Change the expression or a single K-map cell, and every view follows.
+      They all show the same function, so they always agree.</p>
     </div>
 
     <div class="views-grid">
@@ -147,53 +148,56 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 15c.2-.8.5-1.4 1.2-2C17.2 12.1 18 10.7 18 9a6 6 0 0 0-12 0c0 1.7.8 3.1 1.8 4 .7.6 1 1.2 1.2 2"/><line x1="9" y1="18" x2="15" y2="18"/><line x1="10" y1="21" x2="14" y2="21"/><path d="M10 9.5l2-2 2 2"/><line x1="12" y1="1" x2="12" y2="2.5"/><line x1="4.8" y1="2" x2="6.2" y2="3.4"/><line x1="19.2" y1="2" x2="17.8" y2="3.4"/><line x1="2" y1="9" x2="3.5" y2="9"/><line x1="22" y1="9" x2="20.5" y2="9"/></svg>
         </span>
         <h3>Simulation</h3>
-        <p>Toggle inputs on an interactive PCB-style board and watch signal states and the
-        output LED update live, propagated through the real gate network.</p>
+        <p>Flip the inputs and follow the signal, in the original and the simplified circuit at once.</p>
       </article>
-
       <article class="view-card">
         <span class="view-card__icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="9" x2="8" y2="9"/><line x1="2" y1="15" x2="8" y2="15"/><path d="M8 7h5a5 5 0 0 1 0 10H8z"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
         </span>
         <h3>Diagram</h3>
-        <p>A clean, auto-routed gate-level schematic generated straight from your expression,
-        original and simplified, side by side.</p>
+        <p>A clean gate drawing, laid out for you. Rebuild it with only NAND or only NOR gates.</p>
       </article>
-
+      <article class="view-card">
+        <span class="view-card__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="8" rx="1.5"/><path d="M7 8V5M12 8V5M17 8V5M7 19v-3M12 19v-3M17 19v-3"/></svg>
+        </span>
+        <h3>Breadboard</h3>
+        <p>The fewest 74-series chips for the job, with every wire and pin placed.</p>
+      </article>
       <article class="view-card">
         <span class="view-card__icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="10" y1="18" x2="14" y2="6"/></svg>
         </span>
         <h3>Verilog</h3>
-        <p>Ready-to-drop-in gate-level or dataflow Verilog HDL, with an optional generated
-        testbench, one click away.</p>
+        <p>Gate level and dataflow code, with a testbench if you want one.</p>
       </article>
-
       <article class="view-card">
         <span class="view-card__icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
         </span>
-        <h3>KMAP</h3>
-        <p>Auto-grouped, colour-coded Karnaugh maps for 2 to 6 variables, with prime
-        implicants and essential groupings called out beside the grid.</p>
+        <h3>K-Map</h3>
+        <p>Coloured groups for 2 to 6 variables. Click cells to edit, and turn larger maps in 3D.</p>
       </article>
-
       <article class="view-card">
         <span class="view-card__icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
         </span>
         <h3>Truth Table</h3>
-        <p>Instantly generated truth tables with minterm callouts, plus a waveform diagram
-        showing every signal over time.</p>
+        <p>Every input combination, as a table and as a waveform.</p>
       </article>
-
       <article class="view-card">
         <span class="view-card__icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
         </span>
         <h3>Proofs</h3>
-        <p>A guided algebraic derivation naming the law used at every step, alongside a full
-        Quine-McCluskey walkthrough.</p>
+        <p>The law behind every step. Choose which laws may be used, or follow Quine-McCluskey.</p>
+      </article>
+      <article class="view-card">
+        <span class="view-card__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </span>
+        <h3>Lessons</h3>
+        <p>Twelve short lessons, from 0 and 1 to a working circuit, with examples you can open.</p>
       </article>
     </div>
   </section>
@@ -201,141 +205,166 @@
   <!-- ============ SHOWCASE (real screenshots) ============ -->
   <section class="showcase wrap" id="showcase">
     <div class="section-head">
-      <p class="eyebrow">See it in action</p>
-      <h2>Exactly what you will see when you open it.</h2>
-      <p class="section-sub">No mockups. These are unedited screenshots of Mantiq itself,
-      solving <code style="white-space: nowrap;">ABC + ABC' + AB'C + A'BC</code>.</p>
-    </div>
-
-    <div class="shot-block">
-      <div class="shot-block__copy">
-        <span class="shot-block__tag">Simulation</span>
-        <h3>A circuit you can actually touch.</h3>
-        <p>Every input is a physical-looking toggle on a simulated PCB. Flip a switch and
-        the trace glow, gate states, and output LED update instantly, for both the
-        original and the simplified circuit, so you can see exactly what minimization saved you.</p>
-      </div>
-      <img class="shot-block__img" src="assets/shots/simulation.jpg" alt="Mantiq's PCB simulation view showing an original and simplified circuit with toggle switches and a glowing output LED" loading="lazy">
-    </div>
-
-    <div class="shot-block shot-block--reverse">
-      <div class="shot-block__copy">
-        <span class="shot-block__tag">KMAP</span>
-        <h3>K-Maps that group themselves.</h3>
-        <p>Prime implicants are detected and colour-coded directly on the grid, with the
-        canonical form, minimal expression, and essential prime implicants listed right
-        beside it.</p>
-      </div>
-      <img class="shot-block__img" src="assets/shots/kmap.jpg" alt="Mantiq's Karnaugh map view with colour-coded groupings and a minimal expression panel" loading="lazy">
-    </div>
-
-    <div class="shot-block">
-      <div class="shot-block__copy">
-        <span class="shot-block__tag">Diagram</span>
-        <h3>Auto-routed, every time.</h3>
-        <p>No manual wiring. Type an expression and Mantiq lays out the gate-level schematic
-        for you, original and simplified, so the difference is obvious at a glance.</p>
-      </div>
-      <img class="shot-block__img" src="assets/shots/diagram.jpg" alt="Mantiq's circuit diagram view showing an original and simplified gate-level schematic" loading="lazy">
-    </div>
-
-    <div class="shot-block shot-block--reverse">
-      <div class="shot-block__copy">
-        <span class="shot-block__tag">Truth Table</span>
-        <h3>Every row, every minterm.</h3>
-        <p>A full truth table with colour-coded output and minterm labels, paired with a
-        waveform diagram that shows how every signal actually behaves over time.</p>
-      </div>
-      <img class="shot-block__img" src="assets/shots/truthtable.jpg" alt="Mantiq's truth table and waveform diagram view" loading="lazy">
+      <p class="eyebrow">See it</p>
+      <h2>One example, all the way through.</h2>
+      <p class="section-sub">These are screenshots of Mantiq solving
+      <code>ABC + A'BC + AB'C + ABC'</code>, the majority vote of three inputs.
+      <a class="text-link" href="app#expr=ABC%20%2B%20A'BC%20%2B%20AB'C%20%2B%20ABC'">Open it yourself</a></p>
     </div>
 
     <div class="shot-block">
       <div class="shot-block__copy">
         <span class="shot-block__tag">Proofs</span>
-        <h3>See the reasoning, not just the answer.</h3>
-        <p>A step-by-step algebraic proof names the exact law applied at each step,
-        Absorption, Consensus, De Morgan's, next to a full Quine-McCluskey breakdown.</p>
+        <h3>See why, not only what.</h3>
+        <p>Each line follows from the one above by a law with a name. Tap a line to see how that law works. If your course has not covered consensus yet, turn it off and Mantiq looks for another way.</p>
       </div>
-      <img class="shot-block__img" src="assets/shots/proofs.jpg" alt="Mantiq's algebraic proof and Quine-McCluskey view" loading="lazy">
+      <img class="shot-block__img" src="assets/shots/proofs.jpg" alt="Algebraic proof with the law named at every step, next to the Quine-McCluskey steps" width="1600" height="1000" loading="lazy">
     </div>
 
     <div class="shot-block shot-block--reverse">
       <div class="shot-block__copy">
-        <span class="shot-block__tag">Verilog</span>
-        <h3>From Boolean algebra to HDL.</h3>
-        <p>Generate clean gate-level or dataflow Verilog straight from your simplified
-        expression, with an optional testbench. Copy it or save it directly.</p>
+        <span class="shot-block__tag">K-Map</span>
+        <h3>Groups you can see.</h3>
+        <p>Each colour is one term of the answer. Click a cell to change it from 0 to 1 to don't care, and the groups form again. When several answers are equally short, you get all of them.</p>
       </div>
-      <img class="shot-block__img" src="assets/shots/verilog.jpg" alt="Mantiq's Verilog export view showing gate-level and dataflow HDL code" loading="lazy">
+      <img class="shot-block__img" src="assets/shots/kmap.jpg" alt="Karnaugh map with coloured groups and the minimal expression beside it" width="1600" height="1000" loading="lazy">
+    </div>
+
+    <div class="shot-block">
+      <div class="shot-block__copy">
+        <span class="shot-block__tag">Simulation</span>
+        <h3>A circuit you can switch.</h3>
+        <p>The original and the simplified circuit share the same switches. Flip one and watch both. If the simplification is right, the two lights always agree.</p>
+      </div>
+      <img class="shot-block__img" src="assets/shots/simulation.jpg" alt="Two simulated circuit boards with switches, gates and an output light" width="1600" height="1000" loading="lazy">
+    </div>
+
+    <div class="shot-block shot-block--reverse">
+      <div class="shot-block__copy">
+        <span class="shot-block__tag">Breadboard</span>
+        <h3>From algebra to wires.</h3>
+        <p>Mantiq looks for the fewest 74-series chips that make your function, then places them and lists every wire. Click a step to see where it goes, and test the board before you build it.</p>
+      </div>
+      <img class="shot-block__img" src="assets/shots/breadboard.jpg" alt="Breadboard with placed chips and coloured wires, next to a list of steps" width="1600" height="1000" loading="lazy">
+    </div>
+
+    <div class="shot-block">
+      <div class="shot-block__copy">
+        <span class="shot-block__tag">Diagram</span>
+        <h3>Drawn for you.</h3>
+        <p>Both circuits with standard gate symbols, ready for a report. Set the most inputs a gate may have, or build everything from NAND or NOR.</p>
+      </div>
+      <img class="shot-block__img" src="assets/shots/diagram.jpg" alt="Gate diagrams of the original and the simplified circuit" width="1600" height="1000" loading="lazy">
+    </div>
+
+    <div class="shot-block shot-block--reverse">
+      <div class="shot-block__copy">
+        <span class="shot-block__tag">Truth Table</span>
+        <h3>Every case.</h3>
+        <p>The full table with its waveform beside it. Save them as CSV and PNG.</p>
+      </div>
+      <img class="shot-block__img" src="assets/shots/truthtable.jpg" alt="Truth table next to a waveform" width="1600" height="1000" loading="lazy">
+    </div>
+
+    <div class="shot-block">
+      <div class="shot-block__copy">
+        <span class="shot-block__tag">Verilog</span>
+        <h3>Ready for your simulator.</h3>
+        <p>The same function gate by gate or in one <code>assign</code> line. The testbench runs through every input.</p>
+      </div>
+      <img class="shot-block__img" src="assets/shots/verilog.jpg" alt="Gate level and dataflow Verilog side by side" width="1600" height="1000" loading="lazy">
     </div>
   </section>
 
   <!-- ============ FORMATS ============ -->
   <section class="formats wrap" id="formats">
     <div class="section-head">
-      <p class="eyebrow">Input formats</p>
-      <h2>Write it however you were taught.</h2>
-      <p class="section-sub">Standard operator precedence applies: NOT before AND, then XOR,
-      then OR.</p>
+      <p class="eyebrow">Formats</p>
+      <h2>Write it the way you were taught.</h2>
+      <p class="section-sub">NOT goes first, then AND, XOR and OR. Use up to 6 variables, and
+      number them if you like: <code>A1B0</code>.</p>
     </div>
 
     <div class="format-table" role="table">
       <div class="format-row format-row--head" role="row">
-        <span role="columnheader">Gate / Operation</span>
-        <span role="columnheader">Symbols</span>
-        <span role="columnheader">Examples</span>
+        <span role="columnheader">Meaning</span>
+        <span role="columnheader">Type any of</span>
+        <span role="columnheader">Example</span>
       </div>
-      <div class="format-row" role="row"><span role="cell" data-label="Gate / Operation">AND</span><span role="cell" class="mono" data-label="Symbols">*&nbsp;&nbsp;&amp;&nbsp;&nbsp;AND</span><span role="cell" class="mono" data-label="Examples">AB, A(B+C), A * B</span></div>
-      <div class="format-row" role="row"><span role="cell" data-label="Gate / Operation">OR</span><span role="cell" class="mono" data-label="Symbols">+&nbsp;&nbsp;|&nbsp;&nbsp;OR</span><span role="cell" class="mono" data-label="Examples">A + B, A | B</span></div>
-      <div class="format-row" role="row"><span role="cell" data-label="Gate / Operation">NOT</span><span role="cell" class="mono" data-label="Symbols">' &nbsp; ! &nbsp; ~ &nbsp; NOT</span><span role="cell" class="mono" data-label="Examples">A', !A, ~(A+B)</span></div>
-      <div class="format-row" role="row"><span role="cell" data-label="Gate / Operation">XOR</span><span role="cell" class="mono" data-label="Symbols">^&nbsp;&nbsp;XOR</span><span role="cell" class="mono" data-label="Examples">A ^ B, A XOR B</span></div>
-      <div class="format-row" role="row"><span role="cell" data-label="Gate / Operation">XNOR</span><span role="cell" class="mono" data-label="Symbols">=&nbsp;&nbsp;&lt;-&gt;&nbsp;&nbsp;XNOR</span><span role="cell" class="mono" data-label="Examples">A = B, A &lt;-&gt; B</span></div>
-      <div class="format-row" role="row"><span role="cell" data-label="Gate / Operation">Minterms / Maxterms</span><span role="cell" class="mono" data-label="Symbols">m(...) &nbsp; M(...) &nbsp; d(...)</span><span role="cell" class="mono" data-label="Examples">m(1,2,3), M(0) D(2)</span></div>
-      <div class="format-row" role="row"><span role="cell" data-label="Gate / Operation">Blank K-Map</span><span role="cell" class="mono" data-label="Symbols">KMAP(n) &nbsp; KMAP(v1,v2...)</span><span role="cell" class="mono" data-label="Examples">KMAP(4), KMAP(x,y,z)</span></div>
+      <div class="format-row" role="row"><span role="cell" data-label="Meaning">NOT</span><span role="cell" class="mono" data-label="Type any of">A' &nbsp; !A &nbsp; ~A &nbsp; NOT A</span><span role="cell" class="mono" data-label="Example">(A+B)'</span></div>
+      <div class="format-row" role="row"><span role="cell" data-label="Meaning">AND</span><span role="cell" class="mono" data-label="Type any of">AB &nbsp; A*B &nbsp; A&amp;B &nbsp; A AND B</span><span role="cell" class="mono" data-label="Example">AB'C</span></div>
+      <div class="format-row" role="row"><span role="cell" data-label="Meaning">OR</span><span role="cell" class="mono" data-label="Type any of">A+B &nbsp; A|B &nbsp; A OR B</span><span role="cell" class="mono" data-label="Example">AB + C'</span></div>
+      <div class="format-row" role="row"><span role="cell" data-label="Meaning">XOR</span><span role="cell" class="mono" data-label="Type any of">A^B &nbsp; A XOR B</span><span role="cell" class="mono" data-label="Example">A^B^C</span></div>
+      <div class="format-row" role="row"><span role="cell" data-label="Meaning">XNOR</span><span role="cell" class="mono" data-label="Type any of">A XNOR B &nbsp; A=B &nbsp; A&lt;-&gt;B</span><span role="cell" class="mono" data-label="Example">AB = C</span></div>
+      <div class="format-row" role="row"><span role="cell" data-label="Meaning">NAND, NOR</span><span role="cell" class="mono" data-label="Type any of">A NAND B &nbsp; A NOR B</span><span role="cell" class="mono" data-label="Example">(A NAND B)C</span></div>
+      <div class="format-row" role="row"><span role="cell" data-label="Meaning">Implies</span><span role="cell" class="mono" data-label="Type any of">A-&gt;B</span><span role="cell" class="mono" data-label="Example">AB -&gt; C</span></div>
+      <div class="format-row" role="row"><span role="cell" data-label="Meaning">Rows of the table</span><span role="cell" class="mono" data-label="Type any of">m(...) &nbsp; M(...) &nbsp; d(...)</span><span role="cell" class="mono" data-label="Example">m(1,3) d(5,7)</span></div>
+      <div class="format-row" role="row"><span role="cell" data-label="Meaning">Empty K-map</span><span role="cell" class="mono" data-label="Type any of">KMAP(n)</span><span role="cell" class="mono" data-label="Example">KMAP(4)</span></div>
     </div>
   </section>
 
-  <!-- ============ COMPARISON ============ -->
+  <!-- ============ WHY ============ -->
   <section class="compare wrap" id="why">
     <div class="section-head">
       <p class="eyebrow">Why Mantiq?</p>
-      <h2>Each tool serves a different purpose.</h2>
-      <p class="section-sub">An honest look at where Mantiq overlaps with other tools students
-      reach for, and where it does not.</p>
+      <h2>Built to show the way there.</h2>
     </div>
 
-    <div class="compare-table" role="table">
-      <div class="compare-row compare-row--head" role="row">
-        <span role="columnheader">Feature</span>
-        <span role="columnheader" class="compare-row__mantiq">Mantiq</span>
-        <span role="columnheader">Wolfram|Alpha</span>
-        <span role="columnheader">Logisim</span>
+    <div class="why-grid">
+      <div>
+        <h3>It shows the way, not only the answer</h3>
+        <p>Every step of a proof names its law. You can turn laws off to match what your course has covered, and Mantiq looks for another way.</p>
       </div>
-      <div class="compare-row" role="row"><span data-label="Feature">Boolean simplification</span><span class="compare-row__mantiq" data-label="Mantiq">SOP &amp; POS</span><span data-label="Wolfram|Alpha">SOP &amp; POS</span><span data-label="Logisim">SOP &amp; POS</span></div>
-      <div class="compare-row" role="row"><span data-label="Feature">K-Map</span><span class="compare-row__mantiq" data-label="Mantiq">Up to 6 vars</span><span data-label="Wolfram|Alpha">No</span><span data-label="Logisim">Up to 4 vars</span></div>
-      <div class="compare-row" role="row"><span data-label="Feature">Step-by-step proof</span><span class="compare-row__mantiq" data-label="Mantiq">Yes</span><span data-label="Wolfram|Alpha">No</span><span data-label="Logisim">No</span></div>
-      <div class="compare-row" role="row"><span data-label="Feature">Truth table</span><span class="compare-row__mantiq" data-label="Mantiq">Yes</span><span data-label="Wolfram|Alpha">Yes</span><span data-label="Logisim">Yes</span></div>
-      <div class="compare-row" role="row"><span data-label="Feature">Circuit diagram</span><span class="compare-row__mantiq" data-label="Mantiq">Auto-generated</span><span data-label="Wolfram|Alpha">Static diagram</span><span data-label="Logisim">Full editor</span></div>
-      <div class="compare-row" role="row"><span data-label="Feature">Runs offline</span><span class="compare-row__mantiq" data-label="Mantiq">PWA, in-browser</span><span data-label="Wolfram|Alpha">No</span><span data-label="Logisim">Desktop app</span></div>
+      <div>
+        <h3>Everything stays in step</h3>
+        <p>Change one cell of the K-map, and the expression, circuit, truth table and Verilog follow. They all come from the same function, so they cannot disagree.</p>
+      </div>
+      <div>
+        <h3>It finds every shortest answer</h3>
+        <p>Many functions have more than one minimal form. Mantiq lists them all, so you can see that yours is right even when the book has another.</p>
+      </div>
+      <div>
+        <h3>It reaches the workbench</h3>
+        <p>It goes past the diagram to real chips, pins and wires.</p>
+      </div>
+      <div>
+        <h3>It respects you</h3>
+        <p>It is free, has no ads and no account, and works without internet after the first visit.</p>
+      </div>
+      <div>
+        <h3>It knows its limits</h3>
+        <p>One output, up to 6 variables, and only circuits without memory. For more than that, use one of the tools below.</p>
+      </div>
     </div>
-    <p class="compare-note">Wolfram|Alpha is a general math engine. Logisim is a full desktop
-    circuit simulator. Mantiq is purpose-built for the Boolean algebra workflow taught in
-    Digital Logic Design courses.</p>
+
+    <div class="compare-table compare-table--two" role="table">
+      <div class="compare-row compare-row--head" role="row">
+        <span role="columnheader">What you want to do</span>
+        <span role="columnheader">Good choice</span>
+      </div>
+      <div class="compare-row" role="row"><span role="cell">Simplify, with every law named</span><span role="cell" class="compare-row__mantiq">Mantiq</span></div>
+      <div class="compare-row" role="row"><span role="cell">Solve a K-map of up to 6 variables</span><span role="cell" class="compare-row__mantiq">Mantiq</span></div>
+      <div class="compare-row" role="row"><span role="cell">Go from an expression to a wired breadboard</span><span role="cell" class="compare-row__mantiq">Mantiq</span></div>
+      <div class="compare-row" role="row"><span role="cell">Flip-flops, counters, registers or a whole CPU</span><span role="cell">Logisim-evolution</span></div>
+      <div class="compare-row" role="row"><span role="cell">Free drawing of large schematics</span><span role="cell">Logisim-evolution</span></div>
+      <div class="compare-row" role="row"><span role="cell">General maths, or CNF, DNF and ANF forms</span><span role="cell">Wolfram|Alpha</span></div>
+      <div class="compare-row" role="row"><span role="cell">Simulate or synthesise your own Verilog</span><span role="cell">A Verilog tool, such as Icarus or Yosys</span></div>
+    </div>
   </section>
 
   <!-- ============ PRIVACY BAND ============ -->
   <section class="privacy" id="privacy">
     <div class="wrap privacy__inner">
-      <p class="eyebrow">Privacy Policy</p>
-      <h2>Your expressions never leave your device.</h2>
-      <p>No account, no form submissions, no backend. Everything runs client-side in
-      WebAssembly. Mantiq stores only a small local preference for theme and whether you have
-      seen the academic integrity notice, never your logic. This landing page itself sets no
-      cookies and loads no analytics or tracking scripts of any kind.</p>
+      <p class="eyebrow">Privacy</p>
+      <h2>Your expressions stay on your device.</h2>
+      <p>There is no account and no server that does the work. Everything is worked out in your
+      browser. This page has no analytics and sets no cookies. The app uses Google Analytics to
+      count visits, but it is not told what you type. The full policy is in the app, under
+      Privacy Policy.</p>
       <div class="privacy__badges">
-        <span>No sign-up</span>
-        <span>No server round-trips</span>
-        <span>Installable PWA</span>
+        <span>No account</span>
+        <span>No ads</span>
+        <span>Works offline</span>
       </div>
     </div>
   </section>
@@ -343,13 +372,11 @@
   <!-- ============ ACADEMIC INTEGRITY ============ -->
   <section class="integrity wrap">
     <div class="integrity__card">
-      <span class="eyebrow">Commitment to academic integrity</span>
-      <h2>A study aid, not a homework completion service.</h2>
-      <p>Mantiq exists to help you check your own working, explore how simplification
-      happens step by step, and build the kind of intuition that only comes from engaging
-      with a concept directly. Typing in a problem and copying out the answer skips the part
-      where the actual learning happens, so please use it as a study aid rather than a
-      substitute for the effort your coursework is meant to require of you.</p>
+      <span class="eyebrow">Academic integrity</span>
+      <h2>For learning, not for copying.</h2>
+      <p>Solve the problem on paper first. Then use Mantiq to check it and to find the step where
+      you went another way. Copying an answer skips the part where you learn, so please do not
+      hand in its output as your own work.</p>
     </div>
   </section>
 
@@ -357,17 +384,16 @@
   <section class="terms wrap" id="terms">
     <div class="section-head">
       <p class="eyebrow">Terms of Use</p>
-      <h2>What using Mantiq means for you.</h2>
+      <h2>The short version.</h2>
     </div>
     <div class="terms__card">
-      <p>Mantiq is provided free of charge, "as is" and without warranty of any kind.</p>
-      <p>All computation happens locally in your browser, so there is no account to create,
-      no data submitted to a server, and nothing for Mantiq to be responsible for storing or
-      losing on your behalf. You're responsible for how you use the results, including
-      following your own institution's policy on computational tools, as outlined in the
-      academic integrity note above.</p>
-      <p>Links to third-party sites (GitHub, LinkedIn, the support page) are provided for
-      convenience; Mantiq isn't responsible for their content or availability.</p>
+      <p>Mantiq is free and provided "as is", without warranty of any kind. Great care goes into
+      correct results, but check anything important yourself.</p>
+      <p>You are responsible for how you use the results and for following the rules of your
+      course or institution.</p>
+      <p>Links to other sites, such as GitHub, LinkedIn and the support page, are there for
+      convenience. Mantiq is not responsible for what they contain. The full terms are in the
+      app, under Terms of Use.</p>
     </div>
   </section>
 
@@ -376,8 +402,8 @@
     <div class="section-head">
       <p class="eyebrow">Contact</p>
       <h2>Get in touch.</h2>
-      <p class="section-sub">Bug reports, feature requests, or just questions about Mantiq,
-      pick whichever channel is easiest.</p>
+      <p class="section-sub">Found a mistake, or is something unclear? A message about it is the most
+      useful thing you can send.</p>
     </div>
     <div class="contact__grid">
       <a class="contact__card" href="https://usamagulzar.com/" target="_blank" rel="noopener">
@@ -399,12 +425,9 @@
   <section class="support wrap" id="support">
     <div class="support__card">
       <p class="eyebrow">Support the project</p>
-      <h2>Mantiq is free. Keeping it that way takes work.</h2>
-      <p>One student builds and maintains every part of this: the simplification engine, the
-      K-Maps, the circuit simulator, the Verilog export, all of it, in spare time, with no ads
-      and no paywall, and none planned. If Mantiq has saved you an assignment's worth of
-      hand-drawn K-maps, a small contribution helps keep it free, fast, and actively improved
-      for the next student who needs it.</p>
+      <h2>Free, and made by one student.</h2>
+      <p>No ads, no paywall, and none planned. If Mantiq saved you an evening of drawing K-maps, a
+      small contribution helps to keep it going for the next student.</p>
       <a class="btn btn--solid btn--lg" href="https://pay.usamagulzar.com/" target="_blank" rel="noopener">Support Mantiq</a>
     </div>
   </section>
@@ -414,69 +437,55 @@
     <div class="section-head">
       <p class="eyebrow">Questions</p>
       <h2>Good to know.</h2>
-      <p class="section-sub">The essentials before you dive in. Anything else, reach out
-      through <a href="#contact">the contact section</a> above.</p>
     </div>
 
     <div class="faq-list">
       <details class="faq-item" open>
         <summary>Does Mantiq send my expressions anywhere?<span class="faq-icon" aria-hidden="true"></span></summary>
-        <p>No. All parsing and computation happens locally in your browser through
-        WebAssembly. Mantiq has no backend, no account system, and makes no network
-        requests once the app shell is cached. Your expressions never touch a server.</p>
+        <p>No. They are worked out on your own device by a program that runs in your browser. The app counts visits with Google Analytics, but does not pass on what you type.</p>
       </details>
 
       <details class="faq-item">
-        <summary>Does it work without an internet connection?<span class="faq-icon" aria-hidden="true"></span></summary>
-        <p>Yes. After your first visit, a service worker caches everything needed to run
-        Mantiq fully offline, including the WebAssembly engine itself. You can also install
-        it as a PWA straight from your browser's install prompt, or the option in Mantiq's own menu, for a native, home-screen experience.</p>
+        <summary>Does it work without internet?<span class="faq-icon" aria-hidden="true"></span></summary>
+        <p>Yes. After you have opened the app once, it is stored on your device. You can also install it from the browser menu, or download the Android app above.</p>
       </details>
 
       <details class="faq-item">
-        <summary>How many variables can Mantiq handle?<span class="faq-icon" aria-hidden="true"></span></summary>
-        <p>The Karnaugh map view supports 2 to 6 variables, which covers virtually every
-        DLD and discrete math course. Expression simplification and simulation can handle
-        larger variable counts too, limited mainly by how readable the output stays at
-        that size.</p>
+        <summary>How many variables can it handle?<span class="faq-icon" aria-hidden="true"></span></summary>
+        <p>Up to 6, in every view. A K-map needs at least 2. Some irregular functions of 5 or 6 variables need more chips than fit on one breadboard, and Mantiq tells you when that happens.</p>
       </details>
 
       <details class="faq-item">
-        <summary>Can I share a result with a classmate or instructor?<span class="faq-icon" aria-hidden="true"></span></summary>
-        <p>Yes. The share button next to the expression bar copies a direct link to your
-        exact expression and solution. Whoever opens it sees the same result instantly,
-        with nothing to retype.</p>
+        <summary>My answer is different. Is it wrong?<span class="faq-icon" aria-hidden="true"></span></summary>
+        <p>Not always. Many functions have several answers that are equally short, and Mantiq shows each of them as a card. To compare, type your own answer and check that the truth table is the same.</p>
       </details>
 
       <details class="faq-item">
-        <summary>Is Mantiq suitable for coursework, or is it just a shortcut?<span class="faq-icon" aria-hidden="true"></span></summary>
-        <p>It is built for coursework, with the emphasis on understanding rather than just
-        getting an answer. Every simplification comes with a step-by-step proof that names
-        the law used at each step, so you can check your own working or see where you went
-        wrong. Please read the academic integrity note above, and always follow your
-        course's specific policy on tools like this.</p>
+        <summary>Can I use only the laws my teacher allows?<span class="faq-icon" aria-hidden="true"></span></summary>
+        <p>Yes. Open Proofs, press Laws and turn the others off. If the laws you leave on are not enough, Mantiq names one that would help. One law alone often cannot finish a proof.</p>
       </details>
 
       <details class="faq-item">
-        <summary>What does it cost to use?<span class="faq-icon" aria-hidden="true"></span></summary>
-        <p>Nothing. Mantiq is free to use. If it saves you time and you would like to support continued
-        development, you can do so
-        <a href="https://pay.usamagulzar.com/" target="_blank" rel="noopener">here</a>.</p>
+        <summary>Can I share a result?<span class="faq-icon" aria-hidden="true"></span></summary>
+        <p>Yes. The share button in the expression bar makes a link. Whoever opens it sees the same expression, already solved.</p>
       </details>
 
       <details class="faq-item">
-        <summary>Who built Mantiq?<span class="faq-icon" aria-hidden="true"></span></summary>
-        <p>Mantiq is developed by Usama Gulzar, a Computer Science undergraduate at SEECS,
-        NUST. Bug reports and feature requests are welcome.</p>
+        <summary>What does it cost?<span class="faq-icon" aria-hidden="true"></span></summary>
+        <p>Nothing. If you would like to support it, you can do so <a href="https://pay.usamagulzar.com/" target="_blank" rel="noopener">here</a>.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>Who made it?<span class="faq-icon" aria-hidden="true"></span></summary>
+        <p>Usama Gulzar, a Computer Science student at SEECS, NUST. The idea came from Logic++, a first semester project by Muhammad Bin Shahzad. The breadboard view is powered by BreadWeaver.</p>
       </details>
     </div>
   </section>
 
   <!-- ============ FINAL CTA ============ -->
   <section class="final-cta wrap">
-    <h2>Stop redrawing K-maps by hand.</h2>
-    <p>Open Mantiq, type an expression, and see the whole picture: proof, map, table,
-    circuit, and Verilog, all in one place.</p>
+    <h2>Try it with your next problem.</h2>
+    <p>Nothing to install and nothing to sign up for.</p>
     <div class="hero__cta final-cta__actions">
       <a class="btn btn--solid btn--lg" href="app" rel="noopener">Launch Mantiq</a>
       <a class="btn btn--ghost btn--lg js-apk-download" href="https://raw.githubusercontent.com/usamagulzar/mantiq/refs/heads/main/mantiq-app-release.apk" rel="noopener">Download APK</a>
@@ -499,7 +508,7 @@
 
       <nav class="footer__links" aria-label="Footer">
         <div style="display:flex; flex-wrap:wrap; gap:14px; justify-content:center;">
-          <a href="#about">About</a>
+          <a href="#about">What's Mantiq?</a>
           <a href="#why">Why Mantiq?</a>
           <a href="#privacy">Privacy</a>
           <a href="#terms">Terms</a>

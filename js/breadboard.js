@@ -59,7 +59,7 @@
                 done.set(key, answer.board);
                 showBoard(key, vars, answer.board);
             };
-            worker = new Worker('wasm/breadweaver-worker.js?v=2.6.0');
+            worker = new Worker('wasm/breadweaver-worker.js?v=2.7.0');
             worker.onmessage = (e) => finish(e.data);
             worker.onerror = (e) => finish({ error: e.message || 'worker failed to start' });
             worker.postMessage({ text, seconds: SEARCH_SECONDS });

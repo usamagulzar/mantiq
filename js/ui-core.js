@@ -983,6 +983,8 @@ function handleViewChange(viewMode) {
     // 2. Schedule a post-unhide frame pass so layout metrics and SVG/Canvas
     // fitting recalculate once the DOM un-hides
     requestAnimationFrame(() => {
+        // Another view may have been opened since
+        if (viewMode !== _state.currentView) return;
         renderActiveView();
         window.dispatchEvent(new Event('resize'));
     });

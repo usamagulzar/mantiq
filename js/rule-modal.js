@@ -12,7 +12,7 @@ const RULE_EXPLANATIONS = {
     'Absorption Law': {
         title: 'Absorption Law',
         formula: 'A + AB = A  |  A(A + B) = A',
-        desc: 'The longer term AB is completely "absorbed" by the shorter A because AB is never true when A is false.',
+        desc: 'The longer term AB is completely "absorbed" by the shorter A because AB can only be 1 when A is already 1.',
         stepDesc: 'Dropped a longer term that was fully contained in a shorter one.',
         examples: ['x + xy ➔ x', 'A(A + B + C) ➔ A', 'xy + xyz ➔ xy']
     },
@@ -58,7 +58,7 @@ const RULE_EXPLANATIONS = {
         title: 'Adjacency (Combining Law)',
         formula: 'AB + AB\' = A  |  (A + B)(A + B\') = A',
         desc: 'Two terms that differ in exactly one literal (one normal, one complemented) combine to drop that literal entirely. This is the same thing you do when you merge two cells on a K-map.',
-        stepDesc: 'Merged adjacent terms differing by exactly one complemented variable.',
+        stepDesc: 'Merged two terms that differ in one variable.',
         examples: ['xy + xy\' ➔ x', 'ABC + ABC\' ➔ AB', '(A+B+C)(A+B+C\') ➔ A+B']
     },
     'Combining Law': {
@@ -85,7 +85,7 @@ const RULE_EXPLANATIONS = {
         examples: [
             'xy + x\'z ➔ xy + x\'z + yz',
             'AB + A\'C ➔ AB + A\'C + BC',
-            'x\'y + xy\' ➔ x\'y + xy\' + x\'y\''
+            '(A + B)(A\' + C) ➔ (A + B)(A\' + C)(B + C)'
         ]
     },
 
@@ -95,7 +95,7 @@ const RULE_EXPLANATIONS = {
         formula: 'A + A\' = 1  |  A · A\' = 0',
         desc: 'A variable OR-ed with its own complement is always 1; AND-ed with its complement is always 0.',
         stepDesc: 'Resolved a complementary pair of literals to a Boolean constant.',
-        examples: ['x + x\' ➔ 1', 'y · y\' ➔ 0', 'AB + AB\' ➔ A (via adjacency → A·1)']
+        examples: ['x + x\' ➔ 1', 'y · y\' ➔ 0', 'A(B + B\') ➔ A · 1']
     },
     'Complementarity (XOR)': {
         title: 'XOR Self-Complement',
@@ -163,7 +163,7 @@ const RULE_EXPLANATIONS = {
     // ── Involution ────────────────────────────────────────────────────────────
     'Involution': {
         title: 'Involution (Double Negation)',
-        formula: '(A\'\') = A',
+        formula: 'A\'\' = A',
         desc: 'Double negation cancels out exactly, restoring the original expression.',
         stepDesc: 'Cancelled a double-negation to recover the original term.',
         examples: ['(x\')\' ➔ x', '((A + B)\')\' ➔ A + B', '(AB)\'\' ➔ AB']
@@ -191,7 +191,7 @@ const RULE_EXPLANATIONS = {
     'Constant Folding': {
         title: 'Constant Folding',
         formula: '0 + 0 = 0  |  1 · 1 = 1  |  0 · x = 0  |  1 + x = 1',
-        desc: 'When both operands of AND/OR are known constants, the result can be computed directly at "compile time".',
+        desc: 'When a constant makes the result certain, write the result right away.',
         stepDesc: 'Evaluated a constant sub-expression directly.',
         examples: ['0 + 0 ➔ 0', '1 · 1 ➔ 1', '0 · A ➔ 0', '1 + B ➔ 1']
     },
@@ -207,7 +207,7 @@ const RULE_EXPLANATIONS = {
     'Simplification': {
         title: 'Simplification',
         formula: 'Various identities applied together',
-        desc: 'A catch-all step where multiple small boolean identities (Identity, Annihilation, Idempotence, etc.) are combined in one pass to reduce the expression.',
+        desc: 'Several small laws, such as identity, annihilation and idempotence, applied in one step.',
         stepDesc: 'Applied combined boolean algebra simplification identities.',
         examples: ['A · 1 + B · 0 ➔ A + 0 ➔ A', '(A + 0)(1) ➔ A', 'A\'\' + B · B ➔ A + B']
     },
@@ -297,7 +297,7 @@ const RULE_EXPLANATIONS = {
     'Normalization (Expand XNOR)': {
         title: 'Normalization: XNOR Expansion',
         formula: 'A ↔ B = AB + A\'B\'',
-        desc: 'Rewrites XNOR using AND, OR, and NOT. This is the opposite of the XOR expansion above.',
+        desc: 'Rewrites XNOR using AND, OR, and NOT: both inputs are 1, or both are 0.',
         stepDesc: 'Expanded XNOR (↔) into sum-of-products form.',
         examples: ['x ↔ y ➔ xy + x\'y\'', 'A ↔ B ➔ AB + A\'B\'']
     },
@@ -348,7 +348,7 @@ function showRuleExplanationModal(ruleKey, currentExpr, prevExpr, law) {
             <div class="rule-modal-header">
                 <div class="rule-modal-title-group">
                     <span class="rule-modal-badge">${escapeHtml(ruleData.title)}</span>
-                    <h3 class="rule-modal-heading">Rule Details</h3>
+                    <h3 class="rule-modal-heading">How this law works</h3>
                 </div>
                 <button class="rule-modal-close" id="rule-modal-close" aria-label="Close">&times;</button>
             </div>
@@ -356,7 +356,7 @@ function showRuleExplanationModal(ruleKey, currentExpr, prevExpr, law) {
                 <div class="rule-modal-section">
                     <div class="rule-modal-section-title">
                         ${Icons.clock}
-                        How this step worked here
+                        In this step
                     </div>
                     <div class="rule-modal-step-diff">
                         ${prevExpr ? `<div class="rule-diff-before"><span class="diff-tag">BEFORE</span> <code>${escapeHtml(prevExpr)}</code></div>` : ''}
@@ -368,7 +368,7 @@ function showRuleExplanationModal(ruleKey, currentExpr, prevExpr, law) {
                 <div class="rule-modal-section">
                     <div class="rule-modal-section-title">
                         ${Icons.book}
-                        General Formula & Standard Rule
+                        The law
                     </div>
                     <div class="rule-formula-box"><code>${escapeHtml(ruleData.formula)}</code></div>
                     <p class="rule-modal-desc">${escapeHtml(ruleData.desc)}</p>
@@ -377,7 +377,7 @@ function showRuleExplanationModal(ruleKey, currentExpr, prevExpr, law) {
                 <div class="rule-modal-section">
                     <div class="rule-modal-section-title">
                         ${Icons.star}
-                        Common Examples
+                        Examples
                     </div>
                     <ul class="rule-examples-list">
                         ${ruleData.examples.map(ex => `<li><code>${escapeHtml(ex)}</code></li>`).join('')}

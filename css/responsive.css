@@ -631,7 +631,7 @@
 
     /* Compress the Learn Formats table on small phones */
     .guide-table {
-        font-size: 11px;
+        font-size: 12.5px;
     }
     
     .guide-table th, .guide-table td {
@@ -639,7 +639,7 @@
     }
     
     .guide-table code {
-        font-size: 9.5px;
+        font-size: 11px;
         padding: 2px 4px;
         letter-spacing: -0.3px;
     }
@@ -763,29 +763,12 @@ html:not(.light-mode) .kmap-cell {
 .tips-modal-item {
     border-bottom: 1px solid var(--border);
     padding: 8px 0;
-        font-size: 20px;
-    }
+}
 
-    .modal {
-        width: 94%;
-        height: auto;
-        max-height: min(85vh, 660px);
-    }
-
-    /* Compress the Learn Formats table on small phones */
-    .guide-table {
-        font-size: 11px;
-    }
-    
-    .guide-table th, .guide-table td {
-        padding: 8px 6px;
-    }
-    
-    .guide-table code {
-        font-size: 9.5px;
-        padding: 2px 4px;
-        letter-spacing: -0.3px;
-    }
+.modal {
+    width: 94%;
+    height: auto;
+    max-height: min(85vh, 660px);
 }
 
 /* ==========================================================================
