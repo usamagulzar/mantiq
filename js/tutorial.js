@@ -83,6 +83,15 @@ const TOUR_STEPS = [
     }
   },
   {
+    selector: '#btn-view-breadboard, #breadboard-container',
+    title: 'Breadboard view: build it for real',
+    body: `The fewest chips that make your function, placed on a breadboard with every wire routed. Click a step to see where it goes.`,
+    onEnter: () => {
+        const btn = document.getElementById('btn-view-breadboard');
+        if (btn) btn.dispatchEvent(new Event('click', { bubbles: true }));
+    }
+  },
+  {
     selector: '#btn-view-verilog, #verilog-container',
     title: 'Verilog Generator',
     body: `mantiq turns your logic function into Verilog code, in both gate level and dataflow styles.`,
@@ -224,6 +233,11 @@ const CONCEPT_NOTES = {
     title: 'Reading the schematic',
     body: `These are the same gate symbols you will see in your textbook and on exam paper. The original circuit and the simplified circuit are shown side by side so you can directly compare how many gates each one uses.`,
     tip: `Fewer gates, and fewer wires going into each gate, usually means a faster and cheaper circuit. That is the whole point of simplifying.`
+  },
+  breadboard: {
+    title: 'Build it for real',
+    body: `This finds the fewest 74-series chips that make your function, then places them on a breadboard and routes every wire. It uses 7400 NAND, 7402 NOR, 7404 NOT, 7408 AND, 7432 OR and 7486 XOR chips. "Fewest possible" means the search proved that no smaller set of these chips works.`,
+    tip: `Click a step to see it on the board. Click the switches to test the circuit before you build it.`
   },
   verilog_gate: {
     title: 'Gate level Verilog',
@@ -877,6 +891,7 @@ const TourEngine = {
         '#simulation-container': '#btn-view-sim',
         '#svg-circuit-container': '#btn-view-circuit',
         '#circuit-container': '#btn-view-circuit',
+        '#breadboard-container': '#btn-view-breadboard',
         '#verilog-container': '#btn-view-verilog',
         '#truthtable-container': '#btn-view-table',
         '#solution-container': '#btn-view-solution',

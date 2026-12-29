@@ -39,6 +39,7 @@ button, input, select, textarea {
 #app-root.landing #kmap-container,
 #app-root.landing #solution-container,
 #app-root.landing #verilog-container,
+#app-root.landing #breadboard-container,
 #app-root.landing #svg-circuit-container,
 #app-root.landing #simulation-container {
     display: none !important;

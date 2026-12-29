@@ -72,7 +72,8 @@
         "Truth table generation",
         "Quine-McCluskey algebraic proofs",
         "Interactive logic circuit diagrams and simulation",
-        "Verilog HDL export (gate-level and dataflow)"
+        "Verilog HDL export (gate-level and dataflow)",
+        "Breadboard wiring with the fewest 74-series chips"
       ],
       "author": {
         "@type": "Person",
@@ -181,17 +182,18 @@
       }
     </style>
 
-    <link rel="stylesheet" href="css/fonts.css?v=2.5.1">
-    <link rel="stylesheet" href="css/vars.css?v=2.5.1">
-    <link rel="stylesheet" href="css/layout.css?v=2.5.1">
-    <link rel="stylesheet" href="css/topbar.css?v=2.5.1">
-    <link rel="stylesheet" href="css/panels.css?v=2.5.1">
-    <link rel="stylesheet" href="css/solution.css?v=2.5.1">
-    <link rel="stylesheet" href="css/views.css?v=2.5.1">
-    <link rel="stylesheet" href="css/kmap.css?v=2.5.1">
-    <link rel="stylesheet" href="css/about.css?v=2.5.1">
-    <link rel="stylesheet" href="css/responsive.css?v=2.5.1">
-    <link rel="stylesheet" href="css/integrity.css?v=2.5.1">
+    <link rel="stylesheet" href="css/fonts.css?v=2.6.0">
+    <link rel="stylesheet" href="css/vars.css?v=2.6.0">
+    <link rel="stylesheet" href="css/layout.css?v=2.6.0">
+    <link rel="stylesheet" href="css/topbar.css?v=2.6.0">
+    <link rel="stylesheet" href="css/panels.css?v=2.6.0">
+    <link rel="stylesheet" href="css/solution.css?v=2.6.0">
+    <link rel="stylesheet" href="css/views.css?v=2.6.0">
+    <link rel="stylesheet" href="css/kmap.css?v=2.6.0">
+    <link rel="stylesheet" href="css/breadboard.css?v=2.6.0">
+    <link rel="stylesheet" href="css/about.css?v=2.6.0">
+    <link rel="stylesheet" href="css/responsive.css?v=2.6.0">
+    <link rel="stylesheet" href="css/integrity.css?v=2.6.0">
 </head>
 
   <body>
@@ -211,7 +213,7 @@
     </noscript>
 
     <!-- Academic Integrity Gate -->
-    <script src="js/integrity-gate.js?v=2.5.1"></script>
+    <script src="js/integrity-gate.js?v=2.6.0"></script>
     <div id="integrity-popup" class="modal-overlay integrity-overlay" style="display: none;">
         <div class="modal sm integrity-modal">
             <div class="modal-header">
@@ -290,6 +292,17 @@
                         </svg>
                     </div>
                     <span class="tooltip">Diagram</span>
+                </button>
+                <button class="nav-btn" data-view="6" id="btn-view-breadboard">
+                    <div class="nav-icon-wrapper">
+                        <!-- Chip on a breadboard -->
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="8" width="16" height="8" rx="1.5"/>
+                            <path d="M8 8V4M12 8V4M16 8V4M8 20v-4M12 20v-4M16 20v-4"/>
+                            <path d="M4 10.8a1.3 1.3 0 0 1 0 2.6"/>
+                        </svg>
+                    </div>
+                    <span class="tooltip">Breadboard</span>
                 </button>
                 <button class="nav-btn" data-view="4" id="btn-view-verilog">
                     <div class="nav-icon-wrapper">
@@ -607,6 +620,45 @@
                             <button class="pill-option active" data-val="alg">Algebraic Proof</button>
                             <button class="pill-option" data-val="qm">Quine-McCluskey</button>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Breadboard Container -->
+                <div id="breadboard-container" class="view-hidden bb-empty">
+                    <div class="bb-panel">
+                        <div class="panel-header">
+                            <div class="panel-title-group">
+                                <h2>Breadboard</h2>
+                                <button class="concept-info-btn" data-concept="breadboard" aria-label="What is this?">?</button>
+                            </div>
+                            <div class="panel-actions">
+                                <div class="zoom-controls">
+                                    <button class="zoom-btn" id="bb-zoom-in" title="Zoom In" aria-label="Zoom In">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    </button>
+                                    <button class="zoom-btn" id="bb-zoom-out" title="Zoom Out" aria-label="Zoom Out">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    </button>
+                                    <button class="zoom-btn" id="bb-zoom-fit" title="Fit" aria-label="Fit">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>
+                                    </button>
+                                </div>
+                                <button id="bb-export" class="action-link-btn" title="Export PNG">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                                    <span>Export PNG</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="bb-body">
+                            <div class="bb-stage">
+                                <div id="bb-board"></div>
+                            </div>
+                            <div class="bb-side">
+                                <div id="bb-chips"></div>
+                                <div id="bb-steps"></div>
+                            </div>
+                        </div>
+                        <div class="bb-footer">Powered by <b>BreadWeaver</b></div>
                     </div>
                 </div>
 
@@ -1476,24 +1528,25 @@
         </div>
     </div>
 
-    <script src="js/three.min.js?v=2.5.1"></script>
-    <script src="js/svg-icons.js?v=2.5.1"></script>
-    <script src="js/worker-bridge.js?v=2.5.1"></script>
-    <script src="js/zoom-pan.js?v=2.5.1"></script>
-    <script src="js/xor-detector.js?v=2.5.1"></script>
-    <script src="js/circuit-recognizer.js?v=2.5.1"></script>
-    <script src="js/ui-core.js?v=2.5.1"></script>
-    <script src="js/truth-table.js?v=2.5.1"></script>
-    <script src="js/circuit.js?v=2.5.1"></script>
-    <script src="js/simulation.js?v=2.5.1"></script>
-    <script src="js/kmap.js?v=2.5.1"></script>
-    <script src="js/proof-view.js?v=2.5.1"></script>
-    <script src="js/solution-renderer.js?v=2.5.1"></script>
-    <script src="js/app-core.js?v=2.5.1"></script>
-    <script src="js/rule-modal.js?v=2.5.1"></script>
-    <script src="js/modals-events.js?v=2.5.1"></script>
-    <script src="js/tutorial.js?v=2.5.1"></script>
-    <script src="js/html2canvas.min.js?v=2.5.1"></script>
+    <script src="js/three.min.js?v=2.6.0"></script>
+    <script src="js/svg-icons.js?v=2.6.0"></script>
+    <script src="js/worker-bridge.js?v=2.6.0"></script>
+    <script src="js/zoom-pan.js?v=2.6.0"></script>
+    <script src="js/xor-detector.js?v=2.6.0"></script>
+    <script src="js/circuit-recognizer.js?v=2.6.0"></script>
+    <script src="js/ui-core.js?v=2.6.0"></script>
+    <script src="js/truth-table.js?v=2.6.0"></script>
+    <script src="js/circuit.js?v=2.6.0"></script>
+    <script src="js/simulation.js?v=2.6.0"></script>
+    <script src="js/kmap.js?v=2.6.0"></script>
+    <script src="js/breadboard.js?v=2.6.0"></script>
+    <script src="js/proof-view.js?v=2.6.0"></script>
+    <script src="js/solution-renderer.js?v=2.6.0"></script>
+    <script src="js/app-core.js?v=2.6.0"></script>
+    <script src="js/rule-modal.js?v=2.6.0"></script>
+    <script src="js/modals-events.js?v=2.6.0"></script>
+    <script src="js/tutorial.js?v=2.6.0"></script>
+    <script src="js/html2canvas.min.js?v=2.6.0"></script>
 
     <!-- Register the service worker so the app actually caches assets and works offline -->
     <script>
