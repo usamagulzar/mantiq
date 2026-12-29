@@ -4,17 +4,10 @@
 
 # Mantiq
 
-### Turn Your Logic Into Life
+**Type a logic expression and see it simplified, proved step by step, mapped,
+simulated and wired up on a breadboard. Free, and it works offline.**
 
-**A fast, offline-first digital logic workbench — expression simplification, Karnaugh maps,
-truth tables, interactive circuit simulation, and Verilog export, all in your browser.**
-
-[![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8)](#-progressive-web-app)
-[![WebAssembly](https://img.shields.io/badge/engine-WebAssembly-654FF0)](#-architecture)
-[![Made with vanilla JS](https://img.shields.io/badge/frontend-vanilla%20JS-f7df1e)](#-tech-stack)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-
-[Live Demo](https://mantiq.usamagulzar.com/) · [Report a Bug](../../issues/new?template=bug_report.md) · [Request a Feature](../../issues/new?template=feature_request.md) · [Documentation](#-table-of-contents)
+[Open Mantiq](https://mantiq.usamagulzar.com/) · [Report a bug](../../issues/new) · [Suggest a feature](../../issues/new?template=feature_request.md)
 
 <br/>
 
@@ -22,334 +15,157 @@ truth tables, interactive circuit simulation, and Verilog export, all in your br
 
 </div>
 
-<br/>
+## What is Mantiq?
 
-## Overview
+*Mantiq* (منطق) means *logic* in Arabic and Urdu. It is a workbench for Digital Logic Design
+and Discrete Mathematics, the subjects where you simplify an expression on paper and then
+wonder whether it is right. Type it into Mantiq and you get the answer, the reason for each
+step, and the circuit that comes out of it.
 
-**Mantiq** is a client-side digital logic design tool built for students, educators, and
-engineers. Type a Boolean expression (or describe a Karnaugh map directly) and Mantiq
-instantly gives you:
+The work is done on your own device by a small WebAssembly program. There is no account, and
+nothing you type is sent to a server.
 
-- the **minimized expression** (Sum of Products or Product of Sums),
-- a **step-by-step algebraic proof** showing exactly which Boolean law was applied at every step,
-- an auto-grouped, color-coded **Karnaugh map**,
-- a complete **truth table** with minterm/maxterm callouts,
-- an auto-generated, **interactive logic circuit diagram** you can simulate live, and
-- clean, ready-to-use **Verilog** output.
+## One expression, seven views
 
-Everything runs **entirely on-device**. There is no backend, no account, and no telemetry;
-your expressions never leave your browser. The core simplification engine (Quine–McCluskey
-minimization, algebraic proof search, and code generation) is written in C++ and compiled to
-**WebAssembly** for near-native performance, wrapped in a lightweight, dependency-free
-vanilla JavaScript UI.
+Change the expression, or a single cell of the K-map, and every view follows.
 
-Mantiq is also a fully installable **Progressive Web App**, so it keeps working, Wi-Fi or not.
-
-<br/>
-
-## Table of Contents
-
-- [Features](#-features)
-- [Screenshots](#-screenshots)
-- [Getting Started](#-getting-started)
-  - [Use It Online](#use-it-online)
-  - [Install as an App](#install-as-an-app-pwa)
-- [How to Use Mantiq](#-how-to-use-mantiq)
-  - [Input Formats](#input-formats)
-- [Architecture](#-architecture)
-- [Project Structure](#-project-structure)
-- [Tech Stack](#-tech-stack)
-- [Progressive Web App](#-progressive-web-app)
-- [Contributing](#-contributing)
-- [Security](#-security)
-- [FAQ](#-faq)
-- [License](#-license)
-- [Acknowledgements](#-acknowledgements)
-
-<br/>
-
-## Features
-
-| | |
+| View | What it shows |
 |---|---|
-| **Boolean Minimization** | Reduce any expression to its minimal SOP or POS form using the Quine–McCluskey algorithm, with all alternative minimal solutions listed side by side. |
-| **Algebraic Proofs** | A guided, step-by-step derivation naming every law used — Idempotent, Absorption, Distribution, De Morgan's, Consensus, and more. |
-| **Karnaugh Maps** | Auto-grouped, color-coded K-Maps for 2 to 6 variables, with prime implicant and don't-care highlighting. |
-| **Truth Tables** | Instantly generated, fully interactive truth tables with minterm/maxterm indices. |
-| **Circuit Diagrams** | A clean, auto-routed logic gate schematic generated straight from your expression. |
-| **Live Simulation** | Flip input switches and watch signal states and output LEDs update in real time through the actual gate network. |
-| **Breadboard Wiring** | Find the fewest 74-series chips for your function and get them placed and wired on a breadboard, powered by BreadWeaver. |
-| **Verilog Export** | Generate ready-to-drop-in Verilog HDL from your simplified logic in one click. |
-| **Light & Dark Mode** | A polished interface that adapts to your system theme, with a manual override. |
-| **Installable PWA** | Add Mantiq to your home screen and use it completely offline — no server round-trips, ever. |
-| **Shareable State** | Generate a link that reproduces your exact expression and result for classmates, colleagues, or your future self. |
-| **Guided Onboarding** | A built-in product tour, a format guide, and a curated example library for first-time users. |
-| **Private by Design** | 100% client-side computation. Nothing you type is ever sent anywhere. |
+| **Simulation** | The original and the simplified circuit side by side, sharing the same switches. |
+| **Diagram** | Both circuits in standard gate symbols. Set the most inputs a gate may have, or use only NAND or only NOR. |
+| **Breadboard** | The fewest 74-series chips Mantiq can find for the job, where they go, and every wire. Powered by BreadWeaver. |
+| **Verilog** | Gate-level and dataflow modules, with a testbench if you want one. |
+| **K-Map** | Coloured groups for 2 to 6 variables, wrapping groups, and a 3D view for 5 and 6. Click cells to edit. |
+| **Truth Table** | Every row, with a waveform beside it. |
+| **Proofs** | The algebra one named law at a time, and the Quine-McCluskey tables. Choose which laws the proof may use. |
 
-<br/>
+Answers come as sum of products or product of sums. When several answers are equally short,
+Mantiq lists them all.
 
-## 📸 Screenshots
-
-<div align="center">
 <table>
 <tr>
-<td width="50%"><img src="screenshots/Screenshot (1).png" alt="Live simulation view" /><br/><sub align="center">Live Simulation</sub></td>
-<td width="50%"><img src="screenshots/Screenshot (2).png" alt="Circuit diagram view" /><br/><sub>Auto-Generated Circuit Diagram</sub></td>
+<td width="50%"><img src="assets/shots/proofs.jpg" alt="Algebraic proof with the law beside each step" /><br/><sub>Proofs</sub></td>
+<td width="50%"><img src="assets/shots/kmap.jpg" alt="Karnaugh map with coloured groups" /><br/><sub>K-Map</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="screenshots/Screenshot (3).png" alt="Algebraic proof view" /><br/><sub>Step-by-Step Algebraic Proof</sub></td>
-<td width="50%"><img src="screenshots/Screenshot (4).png" alt="Truth table view" /><br/><sub>Truth Table</sub></td>
+<td><img src="assets/shots/breadboard.jpg" alt="Two chips wired on a breadboard, with a list of wires" /><br/><sub>Breadboard</sub></td>
+<td><img src="assets/shots/simulation.jpg" alt="Original and simplified circuits with switches and lights" /><br/><sub>Simulation</sub></td>
 </tr>
 </table>
-</div>
 
-More screenshots are available in the [`/screenshots`](screenshots) directory.
+## Learn with it
 
-<br/>
+The **Learn** button in the app opens twelve short lessons, from what 0 and 1 mean to building
+the circuit on a breadboard. Each has examples you can open in the view it talks about. The
+`?` beside a view's title explains that view, and the help button has a tour, the input
+formats and a list of ready-made examples.
 
-## 🚀 Getting Started
+## How to write an expression
 
-### Use It Online
+NOT goes first, then AND, NAND, XOR and XNOR, OR and NOR, and last `->` and `=`. Use brackets
+when in doubt. An expression can have up to 6 variables, and names can carry a number, as in
+`A1B0`.
 
-The fastest way to try Mantiq is to open the hosted app in your browser:
+| Meaning | Type any of | Example |
+|---|---|---|
+| NOT | `A'` `!A` `~A` `NOT A` | `(A+B)'` |
+| AND | `AB` `A*B` `A&B` `A AND B` | `AB'C` |
+| OR | `A+B` `A\|B` `A OR B` | `AB + C'` |
+| XOR | `A^B` `A XOR B` | `A^B^C` |
+| XNOR | `A XNOR B` `A=B` `A<->B` | `AB = C` |
+| NAND, NOR | `A NAND B` `A NOR B` | `(A NAND B)C` |
+| Implies | `A->B` | `AB -> C` |
+| Rows of the table | `m(...)` for ones, `M(...)` for zeros, `d(...)` for don't-cares | `m(1,3) d(5,7)` |
+| An empty K-map | `KMAP(n)` or `KMAP(names)` | `KMAP(4)`, `KMAP(W,X,Y,Z)` |
 
-**→ [mantiq.usamagulzar.com](https://mantiq.usamagulzar.com)**
+## Install it
 
-### Install as an App (PWA)
+- **Computer:** open [Mantiq](https://mantiq.usamagulzar.com/app.html) in Chrome or Edge and
+  use the install icon in the address bar.
+- **iPhone and iPad:** in Safari, tap Share, then Add to Home Screen.
+- **Android:** choose Install app in the browser menu, or download the
+  [APK](mantiq-app-release.apk).
 
-Once running (locally or via your live deployment), open Mantiq in a supported browser
-(Chrome, Edge, or Safari) and:
+After the first visit it opens without internet.
 
-- **Desktop:** click the install icon in the address bar, or use the in-app install prompt.
-- **iOS Safari:** tap **Share → Add to Home Screen**.
-- **Android Chrome:** tap the in-app **"Install App"** prompt, or use the browser menu.
+## What it does not do
 
-Mantiq will then launch in its own window and work fully offline.
+Mantiq handles one output, up to 6 variables, and circuits without memory. For flip-flops,
+counters or a whole processor, use a circuit designer such as
+[Logisim-evolution](https://github.com/logisim-evolution/logisim-evolution). Some irregular
+functions of 5 or 6 variables do not fit on one breadboard, and Mantiq says so when that
+happens.
 
-<br/>
+## Run it on your computer
 
-## 📖 How to Use Mantiq
+There is nothing to build. Serve the folder with any web server:
 
-1. **Type an expression** into the input bar at the top — standard Boolean notation is
-   supported (see [Input Formats](#input-formats) below).
-2. **Watch it compute instantly.** Mantiq validates syntax live and simplifies as you type.
-3. **Explore the views** from the sidebar:
-   - **Simulation** — interact with a live gate-level simulation of your circuit.
-   - **Diagram** — inspect the auto-generated schematic.
-   - **Breadboard** — see which chips to use and where every wire goes.
-   - **Verilog** — copy or download generated HDL.
-   - **KMAP** — see the grouped Karnaugh map.
-   - **Truth Table** — view every input/output combination.
-   - **Proofs** — walk through the algebraic simplification step by step.
-4. **Share or export** your result using the share button, or export your circuit as Verilog.
-5. Tap the **`?`** help button (bottom corner) any time for a guided tour, formatting tips, a
-   library of examples, or the in-app **About** page.
-
-### Input Formats
-
-Mantiq accepts several common Boolean algebra notations. Operator precedence follows standard
-convention: `NOT` > `AND` > `XOR` > `OR`.
-
-| Operation | Accepted symbols |
-|---|---|
-| AND | `A·B`, `A*B`, `AB`, `A&B`, `A AND B` |
-| OR | `A+B`, `A\|B`, `A OR B` |
-| NOT | `A'`, `!A`, `~A`, `A̅`, `NOT A` |
-| XOR | `A^B`, `A XOR B` |
-| XNOR | `A XNOR B`, `A=B`, `A<->B` |
-| NAND, NOR | `A NAND B`, `A NOR B` |
-| Implies | `A->B` |
-| K-Map shorthand | `KMAP(3)`, `KMAP(W,X,Y,Z)`, `KMAP(a,b,c,d,e)` |
-
-Open the **Learn Formats** guide from the in-app Help menu for a full interactive reference
-with live examples, or check the **See Examples** panel to load ready-made expressions.
-
-<br/>
-
-## 🏗 Architecture
-
-Mantiq is intentionally dependency-light and framework-free:
-
-```
-┌──────────────────────────────┐
-│           index.html         │   Static shell, views, and modals
-├──────────────────────────────┤
-│     css/ (design system)     │   Themeable CSS custom-property tokens
-├──────────────────────────────┤
-│   js/ (vanilla JS UI layer)  │   Rendering, interaction, state, tutorials
-│   ├─ app-core / ui-core      │
-│   ├─ circuit / simulation    │
-│   ├─ kmap / truth-table      │
-│   ├─ solution-renderer       │
-│   └─ worker-bridge           │──┐
-├──────────────────────────────┤  │  postMessage bridge
-│      wasm/ (logic engine)    │◄─┘
-│  C++ → Emscripten → WASM     │   Expression parsing, Quine–McCluskey
-│  running inside a Web Worker │   minimization, proof search, codegen
-└──────────────────────────────┘
+```bash
+git clone https://github.com/usamagulzar/mantiq.git
+cd mantiq
+python3 -m http.server 8080
 ```
 
-The heavy computational work — parsing, minimization, proof derivation, K-Map grouping, and
-Verilog generation — happens in a **C++ core compiled to WebAssembly**, executed inside a
-**dedicated Web Worker** so the UI thread never blocks, even on large expressions. The
-JavaScript layer is purely presentational: it renders whatever the engine returns and handles
-user interaction, theming, onboarding, and persistence.
+Then open <http://localhost:8080/> for the home page, or <http://localhost:8080/app.html> for
+the app. Opening the files directly does not work, because browsers block WebAssembly and
+service workers on `file://` pages.
 
-A **Service Worker** (`sw.js`) precaches the entire application shell — including the compiled
-`.wasm` binary — so that after the first visit, Mantiq loads and runs with zero network
-requests.
+The [`api`](api) folder has a small REST API around the same engine, with its own
+[README](api/README.md).
 
-<br/>
+## How it is put together
 
-## 📁 Project Structure
+The interface is plain HTML, CSS and JavaScript with no framework. The logic engine is written
+in C++ and compiled to WebAssembly. It runs in a Web Worker, so the page stays responsive, and
+the breadboard finder runs in a worker of its own. A service worker saves the app for offline
+use. The repository holds the compiled engines, not their C++ source.
 
 ```
-mantiq/
-├── index.html              # App shell: layout, views, modals
-├── manifest.json           # PWA manifest (icons, theme, metadata)
-├── sw.js                   # Service worker — offline precaching
-├── banner.jpg               # Social preview / README banner
-│
-├── css/
-│   ├── vars.css             # Design tokens (colors, spacing, transitions)
-│   ├── fonts.css            # Self-hosted font-face declarations
-│   ├── layout.css           # App grid & shell layout
-│   ├── topbar.css           # Top navigation & input bar
-│   ├── panels.css           # Side panels
-│   ├── solution.css         # Modals, proof/solution rendering
-│   ├── views.css            # Per-view (Simulation/Diagram/etc.) styling
-│   ├── kmap.css              # Karnaugh map grid styling
-│   ├── about.css             # In-app About modal styling
-│   └── responsive.css       # Breakpoints, mobile layout, Help FAB
-│
-├── js/
-│   ├── app-core.js          # App bootstrap & global state
-│   ├── ui-core.js           # Core UI rendering & DOM wiring
-│   ├── worker-bridge.js     # Web Worker ↔ WASM messaging bridge
-│   ├── circuit.js           # Circuit diagram generation & rendering
-│   ├── simulation.js        # Live gate-level simulation logic
-│   ├── kmap.js               # Karnaugh map rendering
-│   ├── truth-table.js       # Truth table rendering
-│   ├── proof-view.js        # Algebraic proof and law picker
-│   ├── solution-renderer.js # Quine-McCluskey steps
-│   ├── rule-modal.js        # Boolean law reference modal
-│   ├── modals-events.js     # Modal open/close wiring
-│   ├── tutorial.js          # Onboarding tour, tips, Help FAB
-│   ├── zoom-pan.js          # Canvas/SVG zoom & pan controls
-│   ├── svg-icons.js         # Inline icon library
-│   └── three.min.js         # Three.js (3D rendering utilities)
-│
-├── wasm/
-│   ├── index.wasm            # Compiled logic engine (C++ → WASM)
-│   ├── index.js              # Emscripten glue/runtime
-│   └── mantiq-worker.js      # Web Worker entry point
-│
-├── icons/                   # App icons (favicon → maskable PWA icons)
-├── fonts/                   # Self-hosted web fonts
-├── screenshots/             # README / store screenshots
-│
-├── .github/                 # Issue templates, PR template, CI workflow
-├── LICENSE
-├── README.md
-├── CONTRIBUTING.md
-├── CODE_OF_CONDUCT.md
-├── SECURITY.md
-└── CHANGELOG.md
+index.html            Home page
+app.html              The app: views, menus and info pages
+sw.js                 Offline copy of the app
+css/                  Styles (landing.css is for the home page)
+js/
+  app-core.js         Start-up and shared state
+  ui-core.js          Input bar and switching between views
+  worker-bridge.js    Messages to and from the engine
+  kmap.js             K-map, including 3D
+  truth-table.js      Truth table and waveform
+  circuit.js          Diagram and simulation drawing
+  breadboard.js       Breadboard view
+  proof-view.js       Algebraic proofs and the law picker
+  learn-content.js    Text of the lessons and view guides
+  tutorial.js         Tour, Learn window and help button
+wasm/                 Compiled engines and their workers
+api/                  REST API and tests
+android/              Android app (Capacitor)
 ```
 
-<br/>
+## Privacy
 
-## 🧰 Tech Stack
+Expressions are worked out on your device. The app uses Google Analytics to count visits. It
+does not pass on what you type, and the part of a shared link that holds the expression is
+left out. The full policy is in the app under Privacy Policy.
 
-| Layer | Technology |
-|---|---|
-| Logic engine | C++, compiled to **WebAssembly** via Emscripten |
-| Concurrency | Dedicated **Web Worker** for all engine calls |
-| UI | **Vanilla JavaScript** (ES2020+), no framework, no build step |
-| Styling | Hand-authored **CSS** with custom-property design tokens, light/dark theming |
-| 3D/graphics utilities | [Three.js](https://threejs.org/) |
-| Offline support | **Service Worker** precaching (`sw.js`) |
-| Distribution | **Web App Manifest** — installable as a Progressive Web App |
+## Questions
 
-No React, no Webpack, no npm install required to run the app — just static files served over
-HTTP.
+**My answer is different. Is it wrong?** Not always. Many functions have more than one shortest
+form. Check the other answers Mantiq lists, or type both expressions with `=` between them:
+if they mean the same, the result is 1.
 
-<br/>
+**Can I use it for homework?** Use it to check your work and to find the step where you went
+another way. Follow your course's rules, and do not hand in its output as your own.
 
-## 📲 Progressive Web App
+## Contributing
 
-Mantiq ships with a complete PWA setup:
+Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and
+the [Code of Conduct](CODE_OF_CONDUCT.md) first. For a security problem, follow
+[SECURITY.md](SECURITY.md) instead of opening an issue.
 
-- `manifest.json` defines the app name, icons (including maskable variants), theme colors, and
-  screenshots used by browser install prompts and app stores.
-- `sw.js` implements a cache-first strategy that precaches the full application shell —
-  HTML, CSS, JS, fonts, and the WebAssembly binary — on install, and serves everything from
-  cache afterward.
-- The app detects and prompts for installation on supported platforms, with dedicated
-  instructions for iOS Safari (which does not support the native install prompt).
+## Thanks
 
-Because computation never leaves the device, Mantiq works identically whether you're online,
-offline, or anywhere in between.
+To the [Quine-McCluskey algorithm](https://en.wikipedia.org/wiki/Quine%E2%80%93McCluskey_algorithm),
+[Emscripten](https://emscripten.org/), [Three.js](https://threejs.org/), and everyone who has
+reported a mistake or shared Mantiq with a classmate.
 
-<br/>
-
-Have an idea? [Open a feature request](../../issues/new?template=feature_request.md) — see
-[Contributing](#-contributing) below.
-
-<br/>
-
-## 🤝 Contributing
-
-Contributions, bug reports, and feature suggestions are genuinely welcome. Please read
-[CONTRIBUTING.md](CONTRIBUTING.md) for setup instructions, coding conventions, and the pull
-request process before opening one, and note that this project follows a
-[Code of Conduct](CODE_OF_CONDUCT.md).
-
-
-## 🔐 Security
-
-If you discover a security vulnerability, please **do not** open a public issue. Instead,
-follow the responsible disclosure process described in [SECURITY.md](SECURITY.md).
-
-<br/>
-
-## ❓ FAQ
-
-**Does Mantiq send my expressions anywhere?**
-No. All parsing and computation happens locally in your browser via WebAssembly. Mantiq has no
-backend and makes no network requests once the app shell is cached.
-
-**Does it work without an internet connection?**
-Yes — after your first visit, the Service Worker caches everything needed to run Mantiq fully
-offline, including the WebAssembly engine.
-
-**How many variables are supported?**
-The Karnaugh map view supports 2–6 variables; expression simplification and simulation support
-larger variable counts, limited by practical readability of the output.
-
-**Is this suitable for coursework?**
-Yes — Mantiq is designed with students in mind, with step-by-step proofs that show *why* a
-simplification is valid, not just the final answer. Always confirm with your course's specific
-requirements before submitting generated proofs as your own work.
-
-<br/>
-
-<br/>
-
-## 🙏 Acknowledgements
-
-- The [Quine–McCluskey algorithm](https://en.wikipedia.org/wiki/Quine%E2%80%93McCluskey_algorithm),
-  the classical foundation of Mantiq's minimization engine.
-- [Emscripten](https://emscripten.org/) for making C++-to-WebAssembly compilation possible.
-- [Three.js](https://threejs.org/) for rendering utilities used in parts of the interface.
-- Everyone who has filed an issue, suggested a feature, or shared Mantiq with a classmate.
-
-<br/>
-
-<div align="center">
-
-**Made with care for learners everywhere.**
-
-If Mantiq helped you understand digital logic a little better, consider giving the repo a ⭐.
-
-</div>
+Made by [Usama Gulzar](https://usamagulzar.com).

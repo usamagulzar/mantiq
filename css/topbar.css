@@ -795,7 +795,7 @@
     border-bottom: 1px solid var(--border);
     color: var(--text-primary);
     line-height: 1.6;
-    vertical-align: top;
+    vertical-align: middle;
 }
 
 .guide-table tr:last-child td {

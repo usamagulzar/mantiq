@@ -8,6 +8,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **Learn**: twelve short lessons, from 0 and 1 to a circuit on a breadboard, with examples
+  that open in the view they are about. `app.html#learn` opens the list.
 - **Breadboard** view: finds the fewest 74-series chips for a function, places them on a
   breadboard and lists every wire. It runs offline, powered by BreadWeaver.
 - In-app **About Mantiq** page, accessible from the Help FAB, giving a user- and
@@ -21,6 +23,9 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `NAND`, `NOR`, `&&` and `||` in expressions, and numbered variables such as `X10` in the API.
 
 ### Changed
+- Rewrote the home page, What's Mantiq, Why Mantiq, the formats, examples, privacy, terms and
+  contact pages, the tour, the view guides and the README, and took new screenshots.
+- Google Analytics no longer receives the part of a shared link that holds the expression.
 - New proof search that finds much shorter proofs.
 - The dark theme uses neutral greys instead of blue.
 - Rewrote the WebAssembly engine. The file is less than half the size, and any 6-variable
@@ -29,6 +34,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Only answers with the fewest terms and then the fewest literals are listed.
 
 ### Fixed
+- Wrong facts in the guides, such as a garbled K-map example, a consensus example that was not
+  one, and XNOR of three inputs described as even parity.
+- The K-map guide shows the notes for the wrap and 3D views.
+- Switching views quickly no longer jumps back to the earlier view.
+- Tables had their phone size on every screen.
 - After an update the browser could mix files of two releases and crash the engine
   (`Program terminated with exit(142)`). A page now only gets files of its own release.
 - Tied inputs on NAND and NOR inverters are drawn as one wire that splits at a joint.

@@ -54,10 +54,11 @@ npx serve .
 
 ## Project Structure
 
-See the [Project Structure section of the README](README.md#-project-structure) for a full
+See the [README](README.md#how-it-is-put-together) for a full
 directory breakdown. In short:
 
-- `index.html` — app shell, view markup, and modals
+- `index.html` — home page
+- `app.html` — the app: view markup, menus and info pages
 - `css/` — design tokens and per-feature stylesheets
 - `js/` — the vanilla JS UI layer (state, rendering, interaction)
 - `wasm/` — the precompiled logic engine (see below)

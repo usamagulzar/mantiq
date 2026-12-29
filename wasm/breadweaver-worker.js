@@ -10,13 +10,13 @@
 
 const ready = new Promise((resolve, reject) => {
     self.Module = {
-        locateFile: (path) => path + '?v=2.6.0',
+        locateFile: (path) => path + '?v=2.7.0',
         onRuntimeInitialized: resolve,
         onAbort: reject
     };
 });
 
-importScripts('./breadweaver.js?v=2.6.0');
+importScripts('./breadweaver.js?v=2.7.0');
 
 onmessage = async ({ data }) => {
     try {
