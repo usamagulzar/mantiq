@@ -24,6 +24,7 @@ window.normalizeExprForCompare = function(s) {
 
 /** Cached state — populated by the worker after every computation. */
 const _state = {
+    syntaxValid:      true,
     hasResult:        false,
     isAlwaysTrue:     false,
     isAlwaysFalse:    false,
@@ -93,7 +94,7 @@ const VIEW_FIELDS_JS = {
 const _freshFields = new Set();
 
 /** Spawn the worker that hosts the WASM engine. */
-const _worker = new Worker('wasm/mantiq-worker.js?v=1.7.0');
+const _worker = new Worker('wasm/mantiq-worker.js?v=2.0.0');
 
 _worker.onmessage = function (event) {
     const msg = event.data;

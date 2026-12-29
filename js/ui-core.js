@@ -372,17 +372,12 @@ function updateNavigationState() {
     }
 }
 
-// Diagnose why an expression failed to parse, for the error-state tooltip
+// Explain why the engine rejected an expression, for the error-state tooltip.
+// Whether it is valid is the engine's call; this only finds the reason.
 function diagnoseExpressionError(expr) {
     if (!expr) return "";
 
-    // 1. Parentheses Mismatch
-    const openParen = (expr.match(/\(/g) || []).length;
-    const closeParen = (expr.match(/\)/g) || []).length;
-    if (openParen > closeParen) return "Missing closing parenthesis ')'.";
-    if (closeParen > openParen) return "Extra closing parenthesis ')'.";
-
-    // 2. Minterm / Don't Care Overlap Check
+    // 1. Minterm / Don't Care Overlap. The engine accepts it, but it is a typo worth flagging.
     const mMatch = expr.match(/[mM]\s*\(([\d,\s]+)\)/);
     const dMatch = expr.match(/[dD]\s*\(([\d,\s]+)\)/);
     if (mMatch && dMatch) {
@@ -392,25 +387,27 @@ function diagnoseExpressionError(expr) {
         if (overlap !== undefined) return `Conflict: Term ${overlap} is in both minterms and don't cares.`;
     }
 
+    const judged = normalizeExprForCompare(_state.computedForExpr) === normalizeExprForCompare(expr);
+    if (!judged || _state.syntaxValid !== false) return "";
+
+    // 2. Parentheses Mismatch
+    const openParen = (expr.match(/\(/g) || []).length;
+    const closeParen = (expr.match(/\)/g) || []).length;
+    if (openParen > closeParen) return "Missing closing parenthesis ')'.";
+    if (closeParen > openParen) return "Extra closing parenthesis ')'.";
+
     // 3. Variable Limit Check (> 6 variables)
-    let uniqueVars = new Set();
-    const varPrefixMatch = expr.match(/^([a-zA-Z0-9_,'\s]+):/);
-    if (varPrefixMatch) {
-        // Shorthand format: "A,B,C: m(1)"
-        uniqueVars = new Set(varPrefixMatch[1].match(/[a-zA-Z]/g) || []);
-    } else if (!/[mMdD]\s*\(/.test(expr)) {
-        // Algebraic format: Strip known keywords first
-        const stripped = expr.replace(/XOR|XNOR|KMAP|TRUE|FALSE/gi, '');
-        uniqueVars = new Set(stripped.match(/[a-zA-Z]/g) || []);
-    }
-    if (uniqueVars.size > 6) return "Maximum 6 variables supported.";
+    const prefix = expr.match(/^([a-zA-Z0-9_,'\s\u2080-\u2089]+):/);
+    const names = (prefix ? prefix[1] : expr.replace(/\b(AND|OR|NOT|XOR|XNOR|NAND|NOR)\b/gi, ' '))
+        .match(/[a-zA-Z][0-9_\u2080-\u2089]*/g) || [];
+    if (new Set(names).size > 6) return "Maximum 6 variables supported.";
 
     // 4. Operator Syntax Checks
-    if (/[+\-*>^|&]\s*$/.test(expr)) return "Expression ends with an operator.";
-    if (/^\s*[+\-*>^|&]/.test(expr)) return "Expression starts with an operator.";
-    if (/[+\-*>^|&]\s*[+\-*>^|&]/.test(expr)) return "Consecutive operators detected.";
+    if (/[+\-*>^|&=]\s*$/.test(expr)) return "Expression ends with an operator.";
+    if (/^\s*[+\-*>^|&=]/.test(expr)) return "Expression starts with an operator.";
+    if (/[+*^]\s*[+*^|&=>]/.test(expr)) return "Consecutive operators detected.";
 
-    return ""; // Return empty string if no explicit error found
+    return "Invalid logic expression syntax";
 }
 
 window.formatInputSubscriptsNative = function(inputEl) {
@@ -530,7 +527,7 @@ window.formatExprHtml = function(str) {
 function parseTermLitsJS(term) {
     const lits = [];
     const clean = term.replace(/[()]/g, '');
-    const re = /([a-zA-Z][a-zA-Z0-9_\u2080-\u2089]*|\d)(['!]?)/g;
+    const re = /([a-zA-Z][0-9_\u2080-\u2089]*|\d)(['!]?)/g;
     let match;
     while ((match = re.exec(clean)) !== null) {
         lits.push({ var: match[1], comp: match[2] === "'" || match[2] === "!" });
@@ -583,8 +580,8 @@ function sortBooleanExpression(expr) {
                 const rawClause = expr.substring(i + 1, end);
                 const lits = rawClause.split('+').map(s => s.trim()).filter(Boolean);
                 lits.sort((a, b) => {
-                    const matchA = a.match(/^([a-zA-Z]\d?|\d)/);
-                    const matchB = b.match(/^([a-zA-Z]\d?|\d)/);
+                    const matchA = a.match(/^([a-zA-Z][\d_]*|\d)/);
+                    const matchB = b.match(/^([a-zA-Z][\d_]*|\d)/);
                     const varA = matchA ? matchA[1] : a[0];
                     const varB = matchB ? matchB[1] : b[0];
                     if (varA !== varB) return compareNaturalJS(varA, varB);
@@ -598,7 +595,7 @@ function sortBooleanExpression(expr) {
                 let start = i;
                 if (/[a-zA-Z]/.test(expr[i])) {
                     i++;
-                    if (i < expr.length && /\d/.test(expr[i])) i++;
+                    while (i < expr.length && /[\d_]/.test(expr[i])) i++;
                 } else {
                     i++;
                 }

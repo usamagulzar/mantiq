@@ -103,12 +103,12 @@ curl -X POST localhost:3000/api/v1/analyze -H 'content-type: application/json' \
 
 ## Syntax
 
-- Variables are single letters (case-sensitive). At most 6 per expression.
-- AND: `AB`, `A*B`, `A&B`, `A·B`, `A AND B`. OR: `+`, `|`, `OR`. XOR: `^`, `XOR`. XNOR: `XNOR`.
-- NOT: `A'`, `!A`, `~A`, `NOT A`, `A̅` (the last three are rewritten to `'`/`!` by the API; the engine itself gets them wrong).
+- A variable is a letter, optionally with digits: `A`, `x`, `B1`, `X10` (case-sensitive). `AB` is `A` AND `B`. At most 6 per expression.
+- AND: `AB`, `A*B`, `A&B`, `A·B`, `A AND B`. OR: `+`, `|`, `OR`. XOR: `^`, `XOR`. XNOR: `XNOR`. NAND: `NAND`. NOR: `NOR`.
+- NOT: `A'`, `!A`, `~A`, `NOT A`, `A̅` (the last three are rewritten to `'`/`!` by the API).
 - Also supported: `->`, `<->`, `=` (equivalence), constants `0` and `1`, parentheses.
-- **Precedence: NOT > AND > (OR, XOR).** OR and XOR share one level and group left to right, so `A+B^C` means `(A+B)^C`. This contradicts the Mantiq README (which says XOR binds tighter than OR). **Always parenthesize mixed OR/XOR.**
-- Rejected with 422: `KMAP(...)` (UI-only), digits 2-9, control characters, anything else outside the list above.
+- **Precedence: NOT > AND > NAND > XOR, XNOR > OR, NOR > `->` > `=`, `<->`.** So `A+B^C` means `A+(B^C)`.
+- Rejected with 422: `KMAP(...)` (UI-only), digits 2-9 that don't follow a letter, control characters, anything else outside the list above.
 - If the API rewrites your input, the response includes `normalizedExpression`; `expression` is always what you sent.
 
 ### Errors
@@ -167,17 +167,7 @@ Set `API_KEYS=key1,key2` only if you want to require `X-API-Key`; leave it empty
 
 ## Performance and capacity
 
-Measured on random functions (single worker): up to 5 variables p90 < 15 ms. **6 variables is a cliff**: p50 ~375 ms, p90 over 2 s, and ~25% of dense random functions exceed 2 s (some run for minutes). So an unprotected deployment can be saturated by a few 6-variable requests. Defenses: `ENGINE_TIMEOUT_MS`, bounded queue (`QUEUE_MAX`), per-IP in-flight cap, a rate-limit penalty for timeouts, and `MAX_VARIABLES` (set it to `5` to remove the cliff entirely). Mixed typical traffic ran at ~236 req/s on 2 workers.
-
-## Known engine issues (not reachable through this API)
-
-Found by testing the compiled `wasm/index.wasm` against an independent oracle (these are in the engine, not the API, so the web app very likely has them too):
-
-1. **NAND-NAND / NOR-NOR gate-level Verilog is frequently wrong** (dropped inverters, NANDs chained as if associative). The API therefore does not expose `implementation` or `maxFanIn`; it always uses AND/OR/NOT. Every gate netlist is still simulated against the truth table and reported in `verilog.gateVerified`/`warnings`.
-2. `~A`, `A̅` return `A` and `NOT A` is read as `N·O·T·A`. The API normalizes these.
-3. OR/XOR precedence differs from the Mantiq README (see Syntax).
-4. 7+ variables are rejected although the README implies more are supported.
-5. Whitespace-only input is "valid" but silently keeps the previous analysis; the API detects and rejects this.
+Measured on random functions (single worker), including the K-map, circuit, truth table and steps: under 1 ms for 9 in 10 requests at 5 or 6 variables, 5 ms at worst. `ENGINE_TIMEOUT_MS`, the bounded queue (`QUEUE_MAX`), the per-IP in-flight cap and the rate limit stay in place as guards.
 
 ## Other limits
 

@@ -68,7 +68,7 @@ var Module = {
 
     locateFile: function (path) {
         if (path.endsWith('.wasm')) {
-            return path + '?v=1.6.1';
+            return path + '?v=2.0.0';
         }
         return path;
     }
@@ -76,11 +76,10 @@ var Module = {
 
 // Load the Emscripten-generated glue.
 // Path is relative to the worker location (mantiq-main/wasm/).
-importScripts('./index.js?v=1.6.1', './universal-gates.js?v=1.7.0');
+importScripts('./index.js?v=2.0.0');
 
 let g_addTestbenchGate = true;
 let g_addTestbenchDataflow = true;
-let g_universalGate = null; // null = AND/OR/NOT, otherwise 'NAND' or 'NOR'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -119,11 +118,14 @@ const VIEW_FIELDS = {
  * skip them.
  */
 function buildLightFields() {
+    const expression = wasmStr('mantiq_getExpression') || '';
     return {
+        // The engine keeps the last valid result when the text is invalid.
+        syntaxValid:     Module.ccall('mantiq_isSyntaxValid', 'number', ['string'], [expression]) !== 0,
         hasResult:       Module.ccall('mantiq_hasResult',    'number', [], []) !== 0,
         isAlwaysTrue:    Module.ccall('mantiq_isAlwaysTrue', 'number', [], []) !== 0,
         isAlwaysFalse:   Module.ccall('mantiq_isAlwaysFalse','number', [], []) !== 0,
-        expression:      wasmStr('mantiq_getExpression')      || '',
+        expression,
         simplifiedExpr:  wasmStr('mantiq_getSimplifiedExpr')  || '',
         allSolutions:    wasmStr('mantiq_getAllSolutions')     || '[]',
         qmSteps:         wasmStr('mantiq_getQMSteps')         || '',
@@ -165,16 +167,8 @@ function buildSnapshot(view) {
     needed.add('kMapJSON'); // Always marshal kMapJSON for Circuit Recognizer
     if (needed.has('truthTableJSON'))  snapshot.truthTableJSON  = wasmStr('mantiq_getTruthTableJSON') || '';
     if (needed.has('kMapJSON'))        snapshot.kMapJSON        = wasmStr('mantiq_getKMapJSON')       || '';
-    if (needed.has('circuitJSON')) {
-        const circuit = wasmStr('mantiq_getCircuitJSON') || '';
-        snapshot.circuitJSON = g_universalGate ? UniversalGates.convertCircuitJSON(circuit, g_universalGate) : circuit;
-    }
-    if (needed.has('verilogGate')) {
-        const code = wasmStr('mantiq_getVerilogCode', ['number', 'number'], [1, g_addTestbenchGate ? 1 : 0]) || '';
-        snapshot.verilogGate = g_universalGate
-            ? UniversalGates.convertGateVerilog(code, wasmStr('mantiq_getCircuitJSON'), g_universalGate)
-            : code;
-    }
+    if (needed.has('circuitJSON'))     snapshot.circuitJSON     = wasmStr('mantiq_getCircuitJSON')    || '';
+    if (needed.has('verilogGate'))     snapshot.verilogGate     = wasmStr('mantiq_getVerilogCode', ['number', 'number'], [1, g_addTestbenchGate ? 1 : 0]) || '';
     if (needed.has('verilogDataflow')) snapshot.verilogDataflow = wasmStr('mantiq_getVerilogCode', ['number', 'number'], [0, g_addTestbenchDataflow ? 1 : 0]) || '';
     snapshot.computedFields = Array.from(needed);
 
@@ -217,15 +211,8 @@ function handleAggregate(fn, args, view) {
             return buildSnapshot(view);
         }
         case '_setSopAndSnapshot': {
-            // ExpressionProcessor::process() computes BOTH simplifiedTerms (SOP) and
-            // simplifiedTermsPOS (POS) unconditionally in a single pass (see
-            // ExpressionProcessor.cpp) — isSopMode only decides which of the two
-            // already-computed result sets getSimplifiedExpression()/getAllSolutions()
-            // read from. mantiq_setSOP() just flips that flag and marks the circuit
-            // dirty for rebuild; it does NOT require re-tokenizing, re-evaluating the
-            // truth table, or re-running Quine-McCluskey. The re-call to
-            // mantiq_setExpression() that used to sit here reran all of that for
-            // nothing on every SOP/POS toggle.
+            // The engine already holds both the SOP and the POS answer, so this only
+            // picks which one the getters return. No need to set the expression again.
             const sop = (args && args[0]) ? 1 : 0;
             Module.ccall('mantiq_setSOP', null, ['number'], [sop]);
             return buildSnapshot(view);
@@ -237,7 +224,7 @@ function handleAggregate(fn, args, view) {
         }
         case '_setImplementationAndSnapshot': {
             const impl = (args && args[0]) || 0;
-            g_universalGate = [null, 'NAND', 'NOR'][impl] || null; // the engine itself stays in AND/OR/NOT mode
+            Module.ccall('mantiq_setImplementation', null, ['number'], [impl]); // 0 AND/OR/NOT, 1 NAND only, 2 NOR only
             return buildSnapshot(view);
         }
         case '_setSelectedSolutionAndSnapshot': {
@@ -251,9 +238,8 @@ function handleAggregate(fn, args, view) {
             return buildSnapshot(view);
         }
         case '_toggleVariableAndSnapshot': {
-            // toggleVariable only flips a bool on a CircuitNode leaf. nodeToJSON()
-            // (WebBridge_web.cpp) never serializes that bool — it only outputs
-            // isGate/type/value/children — so circuitJSON (and every other heavy
+            // A switch only changes variableStates. The circuit JSON never holds switch
+            // positions, so circuitJSON (and every other heavy
             // field) is structurally identical before and after a toggle. The only
             // thing that actually changes is variableStates, which is already a
             // "light" field. Skip the 5 heavy fields entirely instead of

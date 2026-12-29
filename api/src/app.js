@@ -21,7 +21,7 @@ const HINTS = {
   UNAUTHORIZED: 'Send your key in the X-API-Key header.',
   RATE_LIMITED: 'Wait for the Retry-After header, then try again.',
   SERVER_BUSY: 'Retry in a second.',
-  ENGINE_TIMEOUT: 'Try fewer variables. 6-variable functions can be slow.',
+  ENGINE_TIMEOUT: 'Try a shorter expression.',
   NOT_FOUND: 'See the guide for available routes.',
 };
 

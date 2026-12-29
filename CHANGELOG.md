@@ -12,6 +12,20 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   student-facing overview of the app's features, quick-start steps, and links.
 - Standard open-source repository documentation: `README.md`, `LICENSE`, `CONTRIBUTING.md`,
   `CODE_OF_CONDUCT.md`, `SECURITY.md`, issue templates, and a pull request template.
+- `NAND`, `NOR`, `&&` and `||` in expressions, and numbered variables such as `X10` in the API.
+
+### Changed
+- Rewrote the WebAssembly engine. The file is less than half the size, and any 6-variable
+  function is solved in milliseconds.
+- XOR now binds tighter than OR, as the docs say: `A+B^C` means `A+(B^C)`.
+- Only answers with the fewest terms and then the fewest literals are listed.
+
+### Fixed
+- Numbered variables: `A1B0 + A1B0'` gives `A1`, not `AB`.
+- Proof steps keep their brackets, and every proof ends at the selected answer.
+- NAND-only and NOR-only circuits and Verilog match the expression.
+- `A AND B OR C` is no longer reported as too many variables, and unknown characters are
+  reported instead of skipped.
 
 ## [2.0.0]
 

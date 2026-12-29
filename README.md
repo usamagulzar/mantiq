@@ -154,6 +154,9 @@ convention: `NOT` > `AND` > `XOR` > `OR`.
 | OR | `A+B`, `A\|B`, `A OR B` |
 | NOT | `A'`, `!A`, `~A`, `A̅`, `NOT A` |
 | XOR | `A^B`, `A XOR B` |
+| XNOR | `A XNOR B`, `A=B`, `A<->B` |
+| NAND, NOR | `A NAND B`, `A NOR B` |
+| Implies | `A->B` |
 | K-Map shorthand | `KMAP(3)`, `KMAP(W,X,Y,Z)`, `KMAP(a,b,c,d,e)` |
 
 Open the **Learn Formats** guide from the in-app Help menu for a full interactive reference

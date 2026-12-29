@@ -150,18 +150,18 @@ test('timeout kills the stuck worker, rejects the job, and pool recovers', async
 // Regression tests for bugs found in review
 // ---------------------------------------------------------------------------------------
 
-test('an input the engine ignores never returns the previous result', async () => {
+test('blank input never returns the previous result', async () => {
   const one = new EnginePool({ size: 1, timeoutMs: 5000 });
   try {
     await one.waitReady();
     await one.run('analyze', 'A+B', { form: 'sop', include: [] });
-    const r = await one.run('analyze', '   ', { form: 'sop', include: [] });   // engine says "valid" but ignores it
-    assert.equal(r.error, 'INVALID_SYNTAX');
+    const r = await one.run('analyze', '   ', { form: 'sop', include: [] });
+    assert.equal(r.error, 'NO_RESULT');
     assert.equal(r.simplified, undefined);
   } finally { await one.close(); }
 });
 
-test('documented-but-broken notations are normalized: ~A, NOT A, NOT (..), overline', async () => {
+test('every way to write NOT works: ~A, NOT A, NOT (..), overline', async () => {
   for (const [expr, want] of [['~A', "A'"], ['NOT A', "A'"], ['NOT (A+B)', "A'B'"], ['A\u0305', "A'"], ['!A & B', "A'B"]]) {
     const j = await (await post('/v1/simplify', { expression: expr })).json();
     assert.equal(j.simplified, want, expr);
@@ -174,14 +174,27 @@ test('documented-but-broken notations are normalized: ~A, NOT A, NOT (..), overl
 });
 
 test('unsupported characters are rejected instead of silently mangled', async () => {
-  for (const expr of ['A+B\u0000C', 'A2+B', 'A;B', 'A+\u{1F600}']) {
+  for (const expr of ['A+B\u0000C', '2+B', 'A;B', 'A+\u{1F600}']) {
     const r = await post('/v1/simplify', { expression: expr });
     assert.equal(r.status, 422, JSON.stringify(expr));
     assert.equal((await r.json()).error.code, 'UNSUPPORTED_CHARACTER');
   }
-  const v = await (await post('/v1/validate', { expression: 'A2' })).json();
+  const v = await (await post('/v1/validate', { expression: '2' })).json();
   assert.equal(v.valid, false);
   assert.equal(v.reason, 'UNSUPPORTED_CHARACTER');
+});
+
+test('numbered variables', async () => {
+  const cases = [['A1B0 + A1B0\'', 'A1', ['A1', 'B0']], ['X10 + X2X10', 'X10', ['X2', 'X10']], ['X1,X0: m(1,3)', 'X0', ['X1', 'X0']]];
+  for (const [expr, want, vars] of cases) {
+    const j = await (await post('/v1/simplify', { expression: expr })).json();
+    assert.equal(j.simplified, want, expr);
+    assert.deepEqual(j.variables, vars, expr);
+  }
+});
+
+test('XOR binds tighter than OR', async () => {
+  assert.equal((await (await post('/v1/simplify', { expression: 'A+B^C' })).json()).simplified, "A + BC' + B'C");
 });
 
 test('constants and extra operators the engine supports', async () => {
@@ -303,7 +316,7 @@ test('shorthand strings: m(), M(), d(), named variables', async () => {
   let j = await solve({ q: 'm(1,2,3)' });
   assert.equal(j.simplified, 'A + B'); assert.deepEqual(j.minterms, [1, 2, 3]); assert.deepEqual(j.variables, ['A', 'B']);
   j = await solve({ q: 'M(0,2,4)' });
-  assert.equal(j.simplified, 'AB + C'); assert.deepEqual(j.minterms, [1, 3, 5, 6, 7]);
+  assert.equal(j.simplified, 'C + AB'); assert.deepEqual(j.minterms, [1, 3, 5, 6, 7]);
   j = await solve({ q: 'm(1,3) d(5,7)' });
   assert.equal(j.simplified, 'C'); assert.deepEqual(j.dontCares, [5, 7]);
   j = await solve({ q: 'x,y: m(1,2)' });
@@ -312,7 +325,7 @@ test('shorthand strings: m(), M(), d(), named variables', async () => {
 
 test('structured terms are equivalent to the shorthand', async () => {
   assert.equal((await solve({ minterms: [1, 2, 3] })).simplified, 'A + B');
-  assert.equal((await solve({ maxterms: [0, 2, 4] })).simplified, 'AB + C');
+  assert.equal((await solve({ maxterms: [0, 2, 4] })).simplified, 'C + AB');
   const j = await solve({ minterms: [0, 1, 3], dontCares: [2, 4], variables: 4 });
   assert.equal(j.simplified, "A'B'"); assert.deepEqual(j.dontCares, [2, 4]); assert.deepEqual(j.variables, ['A', 'B', 'C', 'D']);
   assert.deepEqual((await solve({ minterms: [1, 2], vars: 'xyz' })).variables, ['x', 'y', 'z']);

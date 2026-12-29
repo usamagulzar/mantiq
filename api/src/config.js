@@ -16,7 +16,7 @@ module.exports = {
   poolSize: int(process.env.POOL_SIZE, 2),
   timeoutMs: int(process.env.ENGINE_TIMEOUT_MS, 5000),
   queueMax: int(process.env.QUEUE_MAX, 200),
-  // Engine max is 6. Lower it (e.g. 5) to remove the engine's exponential-time cliff at 6 variables.
+  // Engine max is 6. Lower it to accept fewer.
   maxVariables: Math.min(6, int(process.env.MAX_VARIABLES, 6)),
   maxInflightPerIp: int(process.env.MAX_INFLIGHT_PER_IP, 4),
   // Extra rate-limit hits charged to a client whose request hit ENGINE_TIMEOUT_MS.

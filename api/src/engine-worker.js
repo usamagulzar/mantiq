@@ -5,7 +5,7 @@ const { parentPort } = require('worker_threads');
 const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
-const { variableLetters, parseShorthand } = require('./expression');
+const { variablesIn } = require('./expression');
 
 // The engine lives in the repo's top-level wasm/ folder (api/ sits beside it).
 // WASM_DIR can override; ./wasm is the fallback for the Docker image.
@@ -55,12 +55,11 @@ const json = (fn, types, args) => {
 
 const MAX_VARS = 6;          // the compiled engine rejects expressions with more than 6 variables
 const DEFAULT_FAN_IN = 4;    // what the Mantiq web UI uses
-const SENTINEL = 'A';        // known expression used to detect "engine ignored my input"
 
 // The engine reports "invalid" for both bad syntax and >6 variables. Tell them apart
-// (heuristically: distinct letters outside operator words) so the client gets an accurate error.
+// (heuristically: distinct names outside operator words) so the client gets an accurate error.
 function diagnose(expression) {
-  const n = variableLetters(expression).length;
+  const n = variablesIn(expression).length;
   if (n > MAX_VARS) {
     return { error: 'TOO_MANY_VARIABLES', message: `Expression uses ${n} variables; the engine supports at most ${MAX_VARS}.` };
   }
@@ -68,9 +67,8 @@ function diagnose(expression) {
 }
 
 // ---- netlist verification -------------------------------------------------------------
-// The engine's gate-level Verilog for NAND-NAND / NOR-NOR modes is frequently functionally
-// wrong. Rather than serve wrong hardware silently, simulate the netlist against the truth
-// table and report the result. Returns true / false / null (could not be checked).
+// Simulate the gate-level Verilog against the truth table and report the result, so a wrong
+// netlist is never served silently. Returns true / false / null (could not be checked).
 const GATES = {
   and: (a) => a.every(Boolean), or: (a) => a.some(Boolean),
   nand: (a) => !a.every(Boolean), nor: (a) => !a.some(Boolean),
@@ -96,7 +94,7 @@ function simulateNetlist(code, env) {
 function verifyNetlist(code, tt) {
   if (!code || !tt || !Array.isArray(tt.rows) || !tt.rows.length) return null;
   const lower = tt.variables.map((v) => v.toLowerCase());
-  if (new Set(lower).size !== lower.length) return null;   // a / A would collide in the netlist
+  if (new Set(lower).size !== lower.length) return null;   // a and A: the ports get other names
   for (const row of tt.rows) {
     if (row.output !== '0' && row.output !== '1') continue; // don't-care
     const env = Object.fromEntries(tt.variables.map((n, i) => [n, row.inputs[i]]));
@@ -111,25 +109,11 @@ function analyze(expression, opts) {
     return diagnose(expression) || { error: 'INVALID_SYNTAX', message: 'Expression has invalid syntax.' };
   }
 
-  // The engine is stateful. Reset to a known expression first, so that if it silently
-  // ignores `expression` we notice instead of returning the previous caller's result.
-  call('mantiq_setExpression', ['string'], [SENTINEL]);
   call('mantiq_setExpression', ['string'], [expression]);
   if (!num('mantiq_hasResult')) {
     return { error: 'NO_RESULT', message: 'Engine produced no result for this expression.' };
   }
   const echoed = str('mantiq_getExpression');
-  // Invariant: the engine's variable list is exactly the distinct letters of the input.
-  // If not, it kept stale analysis state instead of processing this expression.
-  const engineVars = (json('mantiq_getVariables') || []).slice().sort();
-  const sh = parseShorthand(expression);
-  const expectOk = sh
-    ? (sh.names ? JSON.stringify(engineVars) === JSON.stringify(sh.names.slice().sort()) : engineVars.length === sh.n)
-    : JSON.stringify(engineVars) === JSON.stringify(variableLetters(expression));
-  if (!expectOk) {
-    return { error: 'INVALID_SYNTAX', message: 'Engine did not accept this expression.' };
-  }
-
   const sop = opts.form === 'pos' ? 0 : 1;
   call('mantiq_setSOP', ['number'], [sop]);
   const solutions = json('mantiq_getAllSolutions') || [];

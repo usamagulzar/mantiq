@@ -201,7 +201,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);padd
     <tr><td>Implication / equivalence</td><td><code>-&gt;</code> <code>&lt;-&gt;</code> <code>=</code></td></tr>
     <tr><td>Constants, grouping</td><td><code>0</code> <code>1</code> <code>( )</code></td></tr>
   </table></div>
-  <p>Variables are single letters (case-sensitive), up to 6 per expression. <strong>Precedence:</strong> NOT, then AND, then OR/XOR. OR and XOR share a level and group left to right, so <code>A+B^C</code> means <code>(A+B)^C</code>. <strong>Always add parentheses when mixing OR and XOR.</strong></p>
+  <p>A variable is a letter, optionally with digits (<code>A</code>, <code>x</code>, <code>X10</code>), case-sensitive, up to 6 per expression. <strong>Precedence:</strong> NOT, AND, NAND, XOR/XNOR, OR/NOR, then <code>-&gt;</code>, then <code>=</code>. So <code>A+B^C</code> means <code>A+(B^C)</code>.</p>
   <p>If the API rewrites your input (for example <code>~A</code> or <code>NOT A</code>), the response includes <code>normalizedExpression</code>. <code>expression</code> always echoes what you sent.</p>
 </section>
 
@@ -225,7 +225,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);padd
     <tr><td>422</td><td><code>INVALID_SYNTAX</code> <code>TOO_MANY_VARIABLES</code> <code>UNSUPPORTED_CHARACTER</code> <code>TERM_OUT_OF_RANGE</code> <code>OVERLAPPING_TERMS</code> <code>EMPTY_TERMS</code> <code>BAD_VARIABLES</code> <code>KMAP_NOT_SUPPORTED</code> <code>NO_RESULT</code></td><td>Well-formed request, but the expression can't be processed.</td></tr>
     <tr><td>429</td><td><code>RATE_LIMITED</code> <code>TOO_MANY_CONCURRENT</code></td><td>Slow down. See <code>Retry-After</code>.</td></tr>
     <tr><td>503</td><td><code>SERVER_BUSY</code></td><td>Queue is full. Retry in a second.</td></tr>
-    <tr><td>504</td><td><code>ENGINE_TIMEOUT</code></td><td>Took too long (usually a dense 6-variable function).</td></tr>
+    <tr><td>504</td><td><code>ENGINE_TIMEOUT</code></td><td>Took too long.</td></tr>
   </table></div>
 </section>
 
@@ -234,7 +234,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);padd
   <div class="grid">
     <div class="card"><b>Rate limit</b><p>Per IP, per minute. Every response carries <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and <code>X-RateLimit-Reset</code>.</p></div>
     <div class="card"><b>Size</b><p>Up to 6 variables and 500 characters per expression.</p></div>
-    <div class="card"><b>Speed</b><p>Up to 5 variables answers in milliseconds. Dense 6-variable functions can take seconds and may time out.</p></div>
+    <div class="card"><b>Speed</b><p>Any function of up to 6 variables is solved in milliseconds.</p></div>
     <div class="card"><b>CORS</b><p>Enabled, so you can call the API straight from the browser.</p></div>
   </div>
   <h3>Tools</h3>
