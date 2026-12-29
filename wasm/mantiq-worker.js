@@ -68,7 +68,7 @@ var Module = {
 
     locateFile: function (path) {
         if (path.endsWith('.wasm')) {
-            return path + '?v=2.1.0';
+            return path + '?v=2.5.1';
         }
         return path;
     }
@@ -76,7 +76,7 @@ var Module = {
 
 // Load the Emscripten-generated glue.
 // Path is relative to the worker location (mantiq-main/wasm/).
-importScripts('./index.js?v=2.1.0');
+importScripts('./index.js?v=2.5.1');
 
 let g_addTestbenchGate = true;
 let g_addTestbenchDataflow = true;
@@ -307,7 +307,7 @@ self.onmessage = function (event) {
 
     } catch (err) {
         console.error('[Worker Error]:', err);
-        postMessage({ id, error: String(err) });
+        postMessage({ id, error: String((err && err.message) || err) });
     }
 };
 

@@ -27,6 +27,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Only answers with the fewest terms and then the fewest literals are listed.
 
 ### Fixed
+- After an update the browser could mix files of two releases and crash the engine
+  (`Program terminated with exit(142)`). A page now only gets files of its own release.
 - Tied inputs on NAND and NOR inverters are drawn as one wire that splits at a joint.
 - Numbered variables: `A1B0 + A1B0'` gives `A1`, not `AB`.
 - Proof steps keep their brackets, and every proof ends at the selected answer.

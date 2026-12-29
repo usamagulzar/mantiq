@@ -1,4 +1,8 @@
-const CACHE_NAME = 'mantiq-cache-v2.5.0';
+// Bump on every release, together with every ?v= in app.html, js/worker-bridge.js
+// and wasm/mantiq-worker.js. A file is only served to a page that asks for its own
+// version, so files of two releases never run together.
+const VERSION = '2.5.1';
+const CACHE_NAME = `mantiq-cache-v${VERSION}`;
 
 const urlsToCache = [
   './app.html',
@@ -14,90 +18,93 @@ const urlsToCache = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   './icons/icon.svg',
-  './wasm/mantiq-worker.js',
-  './wasm/index.js',
-  './wasm/index.wasm',
+  `./wasm/mantiq-worker.js?v=${VERSION}`,
+  `./wasm/index.js?v=${VERSION}`,
+  `./wasm/index.wasm?v=${VERSION}`,
   // App CSS
-  './css/fonts.css',
-  './css/vars.css',
-  './css/layout.css',
-  './css/topbar.css',
-  './css/panels.css',
-  './css/solution.css',
-  './css/views.css',
-  './css/kmap.css',
-  './css/about.css',
-  './css/responsive.css',
-  './css/integrity.css',
+  `./css/fonts.css?v=${VERSION}`,
+  `./css/vars.css?v=${VERSION}`,
+  `./css/layout.css?v=${VERSION}`,
+  `./css/topbar.css?v=${VERSION}`,
+  `./css/panels.css?v=${VERSION}`,
+  `./css/solution.css?v=${VERSION}`,
+  `./css/views.css?v=${VERSION}`,
+  `./css/kmap.css?v=${VERSION}`,
+  `./css/about.css?v=${VERSION}`,
+  `./css/responsive.css?v=${VERSION}`,
+  `./css/integrity.css?v=${VERSION}`,
   // App JS
-  './js/integrity-gate.js',
-  './js/three.min.js',
-  './js/svg-icons.js',
-  './js/worker-bridge.js',
-  './js/zoom-pan.js',
-  './js/xor-detector.js',
-  './js/circuit-recognizer.js',
-  './js/ui-core.js',
-  './js/proof-view.js',
-  './js/solution-renderer.js',
-  './js/app-core.js',
-  './js/rule-modal.js',
-  './js/modals-events.js',
-  './js/truth-table.js',
-  './js/circuit.js',
-  './js/simulation.js',
-  './js/kmap.js',
-  './js/tutorial.js',
+  `./js/integrity-gate.js?v=${VERSION}`,
+  `./js/three.min.js?v=${VERSION}`,
+  `./js/svg-icons.js?v=${VERSION}`,
+  `./js/worker-bridge.js?v=${VERSION}`,
+  `./js/zoom-pan.js?v=${VERSION}`,
+  `./js/xor-detector.js?v=${VERSION}`,
+  `./js/circuit-recognizer.js?v=${VERSION}`,
+  `./js/ui-core.js?v=${VERSION}`,
+  `./js/proof-view.js?v=${VERSION}`,
+  `./js/solution-renderer.js?v=${VERSION}`,
+  `./js/app-core.js?v=${VERSION}`,
+  `./js/rule-modal.js?v=${VERSION}`,
+  `./js/modals-events.js?v=${VERSION}`,
+  `./js/truth-table.js?v=${VERSION}`,
+  `./js/circuit.js?v=${VERSION}`,
+  `./js/simulation.js?v=${VERSION}`,
+  `./js/kmap.js?v=${VERSION}`,
+  `./js/tutorial.js?v=${VERSION}`,
+  `./js/html2canvas.min.js?v=${VERSION}`,
 ];
 
-// 1. Install event - Cache files individually so one failure doesn't abort the whole install
+// Fetches past the HTTP cache, which may still hold the previous release.
+async function store(cache, url) {
+  const response = await fetch(new Request(url, { cache: 'reload' }));
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  // A redirected response can't answer a page load, so keep a plain copy.
+  await cache.put(url, response.redirected ? new Response(await response.blob(), { headers: response.headers }) : response);
+}
+
+// 1. Install event - all files or none. If one fails, the previous version stays.
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return Promise.allSettled(
-        urlsToCache.map(url =>
-          cache.add(url).catch(err => {
-            console.warn('[ServiceWorker] Failed to cache:', url, err);
-          })
-        )
-      );
-    })
+    caches.open(CACHE_NAME)
+      .then(cache => Promise.all(urlsToCache.map(url => store(cache, url))))
+      .catch(err => caches.delete(CACHE_NAME).then(() => { throw err; }))
   );
 });
 
 // 2. Activate event - Clean up old caches
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(cacheNames => {
-      return Promise.all(
-        cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
-            console.log('[ServiceWorker] Deleting old cache:', cacheName);
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    }).then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const old = (await caches.keys()).filter(name => name.startsWith('mantiq-cache-') && name !== CACHE_NAME);
+    await Promise.all(old.map(name => caches.delete(name)));
+    await self.clients.claim();
+    // Up to 2.5.0 an open page could hold files of two releases. Reload it once,
+    // with a query because a URL that differs only after the # would not reload.
+    if (old.some(name => /-v2\.([0-4]\.\d+|5\.0)$/.test(name))) {
+      const pages = await self.clients.matchAll({ type: 'window' });
+      for (const page of pages) {
+        if (!/\/app(\.html)?\/?$/.test(new URL(page.url).pathname)) continue;
+        // Not awaited: the reload itself waits for this event to end.
+        page.navigate(page.url.replace(/[?#]|$/, m => m === '?' ? '?updated&' : '?updated' + m)).catch(() => {});
+      }
+    }
+  })());
 });
 
 // 3. Fetch event - Cache First with Network Fallback
-// The SW only intercepts requests for app assets. The marketing page (index.html)
-// is intentionally not cached — it's a normal webpage, not part of the PWA shell.
+// The marketing page (index.html) is intentionally not cached: it's a normal webpage,
+// not part of the PWA shell.
 self.addEventListener('fetch', event => {
-  event.respondWith(
-    caches.match(event.request, { ignoreSearch: true })
-      .then(response => {
-        if (response) {
-          return response;
-        }
-        return fetch(event.request).catch(() => {
-          if (event.request.mode === 'navigate') {
-            return caches.match('./app.html');
-          }
-          return new Response('', { status: 504, statusText: 'Offline' });
-        });
-      })
-  );
+  if (event.request.method !== 'GET') return;
+  event.respondWith((async () => {
+    const cached = await caches.match(event.request);
+    if (cached) return cached;
+    try {
+      return await fetch(event.request);
+    } catch (_) {
+      if (event.request.mode === 'navigate') return (await caches.match('./app.html')) || Response.error();
+      return (await caches.match(event.request, { ignoreSearch: true })) || new Response('', { status: 504, statusText: 'Offline' });
+    }
+  })());
 });
