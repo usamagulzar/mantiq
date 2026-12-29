@@ -4,18 +4,18 @@
 
 :root {
     /* Colors */
-    --bg-primary: #0f172a;
-    --bg-secondary: #1e293b;
-    --bg-tertiary: #0f172ab0;
+    --bg-primary: #0f1011;
+    --bg-secondary: #191a1c;
+    --bg-tertiary: #0f1011b0;
     --accent: #3b82f6;
     --accent-hover: #2563eb;
     --accent-light: rgba(59, 130, 246, 0.16);
     --accent-rgb: 59, 130, 246;
-    --border: #334155;
-    --border-focus: #475569;
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    --border: #2c2e31;
+    --border-focus: #45484c;
+    --text-primary: #f4f4f5;
+    --text-secondary: #a6a9ae;
+    --text-muted: #7f8389;
     --success: #10b981;
     --success-light: rgba(16, 185, 129, 0.15);
     --error: #ef4444;
@@ -24,7 +24,7 @@
     --pos-color: #7c3aed;
     
     /* Quiet surface behind circuits, tables, waveforms and code */
-    --canvas: #162032;
+    --canvas: #141517;
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
     --font-sans: 'Outfit', sans-serif;
 
@@ -99,23 +99,23 @@ html.light-mode {
    for any element under body, so the toggle can now force real dark mode
    regardless of OS preference. */
 html.dark-mode {
-    --bg-primary: #0f172a;
-    --bg-secondary: #1e293b;
-    --bg-tertiary: #0f172ab0;
+    --bg-primary: #0f1011;
+    --bg-secondary: #191a1c;
+    --bg-tertiary: #0f1011b0;
     --accent: #3b82f6;
     --accent-hover: #2563eb;
     --accent-light: rgba(59, 130, 246, 0.16);
     --accent-rgb: 59, 130, 246;
-    --border: #334155;
-    --border-focus: #475569;
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    --border: #2c2e31;
+    --border-focus: #45484c;
+    --text-primary: #f4f4f5;
+    --text-secondary: #a6a9ae;
+    --text-muted: #7f8389;
     --success: #10b981;
     --success-light: rgba(16, 185, 129, 0.15);
     --error: #ef4444;
     --error-light: rgba(239, 68, 68, 0.15);
-    --canvas: #162032;
+    --canvas: #141517;
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
     --shadow-lg: 0 16px 32px -8px rgba(0, 0, 0, 0.5);

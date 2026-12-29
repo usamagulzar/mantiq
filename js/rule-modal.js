@@ -31,6 +31,28 @@ const RULE_EXPLANATIONS = {
         examples: ['x ↔ x ➔ 1', 'y ⊕ y ➔ 0', 'A ↔ 1 ➔ A', 'B ⊕ 0 ➔ B']
     },
 
+    'Redundant Literal Rule': {
+        title: 'Redundant Literal Rule',
+        formula: "A + A'B = A + B  |  A(A' + B) = AB",
+        desc: "When A is 0, A' is already 1, so writing A' next to B adds nothing. It follows from A + A'B = (A + A')(A + B).",
+        stepDesc: 'Removed a literal whose opposite stands alone beside the term.',
+        examples: ["x + x'y ➔ x + y", "A' + AB ➔ A' + B", "A(A' + B) ➔ AB"]
+    },
+    'Distributive Law (Factoring)': {
+        title: 'Distributive Law (Factoring)',
+        formula: 'AB + AC = A(B + C)  |  (A + B)(A + C) = A + BC',
+        desc: 'The distributive law read backwards: what the terms share is taken outside the brackets.',
+        stepDesc: 'Took a shared factor outside the brackets.',
+        examples: ["AB + AB' ➔ A(B + B')", '(A + B)(A + C) ➔ A + BC']
+    },
+    'Complementarity (Term Split)': {
+        title: 'Splitting a Term',
+        formula: "BC = BC(A + A')  |  B + C = B + C + AA'",
+        desc: "A + A' is always 1, so multiplying by it changes nothing. It splits a term so that other terms can absorb the parts.",
+        stepDesc: "Multiplied a term by (A + A'), which equals 1.",
+        examples: ["BC ➔ BC(A + A') ➔ ABC + A'BC"]
+    },
+
     // ── Adjacency / Combining ─────────────────────────────────────────────────
     'Adjacency': {
         title: 'Adjacency (Combining Law)',
@@ -301,7 +323,7 @@ const RULE_EXPLANATIONS = {
 };
 
 
-function showRuleExplanationModal(ruleKey, currentExpr, prevExpr) {
+function showRuleExplanationModal(ruleKey, currentExpr, prevExpr, law) {
     const existing = document.getElementById('rule-explanation-modal');
     if (existing) existing.remove();
 
@@ -361,6 +383,11 @@ function showRuleExplanationModal(ruleKey, currentExpr, prevExpr) {
                         ${ruleData.examples.map(ex => `<li><code>${escapeHtml(ex)}</code></li>`).join('')}
                     </ul>
                 </div>
+                ${law >= 0 ? `
+                <div class="rule-modal-actions">
+                    <button type="button" data-laws="${_proofLaws & ~(1 << law)}">Solve without this law</button>
+                    <button type="button" data-laws="${1 << law}">Use only this law</button>
+                </div>` : ''}
             </div>
         </div>
     `;
@@ -371,6 +398,12 @@ function showRuleExplanationModal(ruleKey, currentExpr, prevExpr) {
     const closeModal = () => modal.remove();
 
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    modal.querySelectorAll('.rule-modal-actions button').forEach(btn => btn.addEventListener('click', () => {
+        closeModal();
+        document.getElementById('proof-laws').hidden = false;
+        document.getElementById('proof-laws-btn').setAttribute('aria-expanded', 'true');
+        setProofLaws(Number(btn.dataset.laws));
+    }));
     modal.addEventListener('click', (e) => {
         if (e.target === modal) closeModal();
     });
@@ -401,7 +434,8 @@ document.addEventListener('click', (e) => {
         prevExpr = allSteps[idx - 1].getAttribute('data-expr') || '';
     }
 
-    showRuleExplanationModal(ruleKey, currentExpr, prevExpr);
+    const law = stepEl.hasAttribute('data-law') ? Number(stepEl.getAttribute('data-law')) : -1;
+    showRuleExplanationModal(ruleKey, currentExpr, prevExpr, law);
 });
 
 

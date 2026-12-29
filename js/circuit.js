@@ -649,13 +649,6 @@ function generateSVGForCircuit(root, panelType = 'orig') {
                 const childOutputOffset = (!childIsNotLike && (child.type === 'XNOR' || child.type === 'NAND' || child.type === 'NOR')) ? 10 : 0;
                 const cx = child.x + childR + childOutputOffset; // output of child
                 
-                // input of current node
-                let nx = node.x - 20; 
-                if (node.type === 'OR') nx = node.x - 15;
-                if (node.type === 'NOT') nx = node.x - 15;
-                if (node.type === 'XOR' || node.type === 'XNOR') nx = node.x - 21;
-                if ((node.type === 'NAND' || node.type === 'NOR') && node.children && node.children.length === 1) nx = node.x - 15;
-                
                 let ny = node.y;
                 if (node.children.length > 1) {
                     // Spread inputs vertically
@@ -663,6 +656,17 @@ function generateSVGForCircuit(root, panelType = 'orig') {
                     const span = numInputs === 3 ? 30 : (numInputs === 4 ? 40 : (numInputs > 4 ? 50 : 20));
                     const step = span / (numInputs - 1);
                     ny = node.y - span/2 + idx * step;
+                }
+                
+                // Input of the current node: where the wire meets the back of the gate.
+                let nx = node.x - 20;
+                if (node.type === 'NOT') nx = node.x - 15;
+                else if (node.children.length === 1) nx = node.x - TIE_X; // NAND or NOR as an inverter
+                else if (['OR', 'NOR', 'XOR', 'XNOR'].includes(node.type)) {
+                    // These backs curve in, most at the middle.
+                    const r = node.children.length === 3 ? 25 : (node.children.length === 4 ? 30 : (node.children.length > 4 ? 35 : 20));
+                    const t = (ny - node.y + r) / (2 * r);
+                    nx = node.x - (node.type.startsWith('X') ? 26 : 20) + 30 * t * (1 - t);
                 }
                 
                 const cy = child.y;
@@ -706,6 +710,14 @@ function generateSVGForCircuit(root, panelType = 'orig') {
     return svg;
 }
 
+// A NAND or NOR with one input is an inverter: its wire splits at a joint left
+// of the gate and feeds both inputs.
+const TIE_X = 32;
+function tiedInputs(x, y, gateX) {
+    return `<path class="circuit-wire" d="M ${gateX} ${y-7} L ${x-TIE_X} ${y-7} L ${x-TIE_X} ${y+7} L ${gateX} ${y+7}" />
+            <circle class="circuit-joint" cx="${x-TIE_X}" cy="${y}" r="3.5" />`;
+}
+
 function getGateSVG(type, x, y, numInputs = 2) {
     let svg = '';
 
@@ -716,15 +728,11 @@ function getGateSVG(type, x, y, numInputs = 2) {
             let c = x - 5;
             svg += `<path class="gate-shape" d="M ${x-20} ${y-sr} L ${c} ${y-sr} A ${sr} ${sr} 0 0 1 ${c} ${y+sr} L ${x-20} ${y+sr} Z" />`;
             svg += `<circle class="gate-shape" cx="${x+15}" cy="${y}" r="5" />`;
-            // Shorted input wires
-            svg += `<path class="circuit-wire" d="M ${x-15} ${y} L ${x-15} ${y-7} L ${x-20} ${y-7}" />`;
-            svg += `<path class="circuit-wire" d="M ${x-15} ${y} L ${x-15} ${y+7} L ${x-20} ${y+7}" />`;
+            svg += tiedInputs(x, y, x - 20);
         } else {
             svg += `<path class="gate-shape" d="M ${x-20} ${y-sr} Q ${x-10} ${y} ${x-20} ${y+sr} Q ${x-1} ${y+sr} ${x+10} ${y} Q ${x-1} ${y-sr} ${x-20} ${y-sr} Z" />`;
             svg += `<circle class="gate-shape" cx="${x+15}" cy="${y}" r="5" />`;
-            // Shorted input wires
-            svg += `<path class="circuit-wire" d="M ${x-15} ${y} L ${x-15} ${y-7} L ${x-18} ${y-7}" />`;
-            svg += `<path class="circuit-wire" d="M ${x-15} ${y} L ${x-15} ${y+7} L ${x-18} ${y+7}" />`;
+            svg += tiedInputs(x, y, x - 16); // the back of the gate curves in
         }
         return svg;
     }
@@ -954,12 +962,13 @@ function exportSvgToPng(svgElement, filename) {
     
     const rootStyle = getComputedStyle(document.documentElement);
     const textPrimary = rootStyle.getPropertyValue('--text-primary').trim() || '#f8fafc';
-    const bgSecondary = rootStyle.getPropertyValue('--bg-secondary').trim() || '#1e293b';
+    const bgSecondary = rootStyle.getPropertyValue('--bg-secondary').trim() || '#191a1c';
     
     const styleEl = document.createElement('style');
     styleEl.textContent = `
         .circuit-wire { fill: none; stroke: ${textPrimary}; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
         .gate-shape { fill: none; stroke: ${textPrimary}; stroke-width: 2.5; }
+        .circuit-joint { fill: ${textPrimary}; }
         .var-node { fill: none; stroke: ${textPrimary}; stroke-width: 2.5; }
         .var-text { font-family: Outfit, sans-serif; font-size: 16px; font-weight: 700; fill: ${textPrimary}; }
         .gate-text { font-family: Outfit, sans-serif; font-size: 14px; fill: ${textPrimary}; font-weight: 600; }
@@ -1319,14 +1328,10 @@ function getSimGateSilkscreen(type, x, y, panelId = 'p', numInputs = 2) {
         if (type === 'NAND') {
             let c = x - 5;
             inner = `<path d="M ${x-20-offset} ${y-sro} L ${c} ${y-sro} A ${sro} ${sro} 0 0 1 ${c} ${y+sro} L ${x-20-offset} ${y+sro} Z" />
-                     <circle cx="${x+15}" cy="${y}" r="${5+offset}" />
-                     <path d="M ${x-15} ${y} L ${x-15} ${y-7} L ${x-20} ${y-7}" stroke-linejoin="round" />
-                     <path d="M ${x-15} ${y} L ${x-15} ${y+7} L ${x-20} ${y+7}" stroke-linejoin="round" />`;
+                     <circle cx="${x+15}" cy="${y}" r="${5+offset}" />`;
         } else {
             inner = `<path d="M ${x-20-offset} ${y-sro} Q ${x-10} ${y} ${x-20-offset} ${y+sro} Q ${x-1+offset} ${y+sro} ${x+10+offset} ${y} Q ${x-1+offset} ${y-sro} ${x-20-offset} ${y-sro} Z" />
-                     <circle cx="${x+15}" cy="${y}" r="${5+offset}" />
-                     <path d="M ${x-15} ${y} L ${x-15} ${y-7} L ${x-18} ${y-7}" stroke-linejoin="round" />
-                     <path d="M ${x-15} ${y} L ${x-15} ${y+7} L ${x-18} ${y+7}" stroke-linejoin="round" />`;
+                     <circle cx="${x+15}" cy="${y}" r="${5+offset}" />`;
         }
         return `<g fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.6" filter="url(#silkscreen-${panelId})">${inner}</g>`;
     }
@@ -1373,14 +1378,10 @@ function getSimGateShape(type, x, y, panelId = 'p', numInputs = 2) {
         if (type === 'NAND') {
             let c = x - 5;
             inner = `<path d="M ${x-20} ${y-sr} L ${c} ${y-sr} A ${sr} ${sr} 0 0 1 ${c} ${y+sr} L ${x-20} ${y+sr} Z" />
-                     <circle cx="${x+15}" cy="${y}" r="5" />
-                     <path d="M ${x-15} ${y} L ${x-15} ${y-7} L ${x-20} ${y-7}" stroke="#111111" stroke-width="2" fill="none" />
-                     <path d="M ${x-15} ${y} L ${x-15} ${y+7} L ${x-20} ${y+7}" stroke="#111111" stroke-width="2" fill="none" />`;
+                     <circle cx="${x+15}" cy="${y}" r="5" />`;
         } else {
             inner = `<path d="M ${x-20} ${y-sr} Q ${x-10} ${y} ${x-20} ${y+sr} Q ${x-1} ${y+sr} ${x+10} ${y} Q ${x-1} ${y-sr} ${x-20} ${y-sr} Z" />
-                     <circle cx="${x+15}" cy="${y}" r="5" />
-                     <path d="M ${x-15} ${y} L ${x-15} ${y-7} L ${x-18} ${y-7}" stroke="#111111" stroke-width="2" fill="none" />
-                     <path d="M ${x-15} ${y} L ${x-15} ${y+7} L ${x-18} ${y+7}" stroke="#111111" stroke-width="2" fill="none" />`;
+                     <circle cx="${x+15}" cy="${y}" r="5" />`;
         }
         return `<g fill="#111111" filter="url(#plastic-3d-${panelId})">${inner}</g>`;
     }

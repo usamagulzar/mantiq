@@ -68,7 +68,7 @@ var Module = {
 
     locateFile: function (path) {
         if (path.endsWith('.wasm')) {
-            return path + '?v=2.0.0';
+            return path + '?v=2.1.0';
         }
         return path;
     }
@@ -76,7 +76,7 @@ var Module = {
 
 // Load the Emscripten-generated glue.
 // Path is relative to the worker location (mantiq-main/wasm/).
-importScripts('./index.js?v=2.0.0');
+importScripts('./index.js?v=2.1.0');
 
 let g_addTestbenchGate = true;
 let g_addTestbenchDataflow = true;
@@ -129,6 +129,7 @@ function buildLightFields() {
         simplifiedExpr:  wasmStr('mantiq_getSimplifiedExpr')  || '',
         allSolutions:    wasmStr('mantiq_getAllSolutions')     || '[]',
         qmSteps:         wasmStr('mantiq_getQMSteps')         || '',
+        proofJSON:       wasmStr('mantiq_getProofJSON')       || '',
         variables:       wasmStr('mantiq_getVariables')       || '[]',
         variableStates:  wasmStr('mantiq_getVariableStates')  || '{}',
         currentView:     Module.ccall('mantiq_getView', 'number', [], [])
@@ -248,6 +249,14 @@ function handleAggregate(fn, args, view) {
             Module.ccall('mantiq_toggleVariable', null, ['string'], [name]);
             const snapshot = buildLightFields();
             snapshot.resetFreshness = false; // nothing about the underlying result changed
+            snapshot.computedFields = [];
+            return snapshot;
+        }
+        case '_setProofLawsAndSnapshot': {
+            Module.ccall('mantiq_setProofLaws', null, ['number'], [(args && args[0]) || 0]);
+            Module.ccall('mantiq_runAlgebraicProof', null, [], []);
+            const snapshot = buildLightFields();
+            snapshot.resetFreshness = false; // only the proof changed
             snapshot.computedFields = [];
             return snapshot;
         }

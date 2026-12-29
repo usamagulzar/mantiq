@@ -117,7 +117,7 @@ function renderHTMLWaveform(data) {
     
     // Draw background grid lines
     const isDark = document.documentElement.classList.contains('dark-mode') || !document.documentElement.classList.contains('light-mode');
-    const borderClr = getComputedStyle(document.body).getPropertyValue('--border').trim() || (isDark ? '#334155' : '#e2e8f0');
+    const borderClr = getComputedStyle(document.body).getPropertyValue('--border').trim() || (isDark ? '#2c2e31' : '#e2e8f0');
     ctx.strokeStyle = borderClr + '44'; // Subtle grid opacity
     ctx.lineWidth = 1;
     for (let i = 0; i <= data.rows.length; i++) {

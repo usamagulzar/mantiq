@@ -32,6 +32,7 @@ const _state = {
     simplifiedExpr:   '',
     allSolutions:     '[]',
     qmSteps:          '',
+    proofJSON:        '',
     variables:        '[]',
     variableStates:   '{}',
     truthTableJSON:   '',
@@ -94,7 +95,7 @@ const VIEW_FIELDS_JS = {
 const _freshFields = new Set();
 
 /** Spawn the worker that hosts the WASM engine. */
-const _worker = new Worker('wasm/mantiq-worker.js?v=2.0.0');
+const _worker = new Worker('wasm/mantiq-worker.js?v=2.1.0');
 
 _worker.onmessage = function (event) {
     const msg = event.data;
@@ -175,6 +176,7 @@ function _clearComputedState() {
     _state.simplifiedExpr  = '';
     _state.allSolutions    = '[]';
     _state.qmSteps         = '';
+    _state.proofJSON       = '';
     _state.variables       = '[]';
     _state.variableStates  = '{}';
     _state.truthTableJSON  = '';
@@ -334,6 +336,11 @@ const Module = {
                         _workerWriteCall('_runProofAndSnapshot', []);
                     }, 400);
                 }
+                return undefined;
+            }
+
+            case 'mantiq_setProofLaws': {
+                _workerWriteCall('_setProofLawsAndSnapshot', [(args && args[0]) || 0]);
                 return undefined;
             }
 

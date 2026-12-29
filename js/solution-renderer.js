@@ -46,22 +46,16 @@ function renderSolutionView() {
 
     if (Module.ccall('mantiq_isAlwaysTrue', 'number', [], []) !== 0 ||
         Module.ccall('mantiq_isAlwaysFalse', 'number', [], []) !== 0) {
-        algBody.innerHTML = '<div class="solution-empty">Constant expression, no proof.</div>';
         qmBody.innerHTML = '<div class="solution-empty">Constant expression, no minimization.</div>';
-        setAlgProofAvailability(false);
+        setAlgProofAvailability(renderProofPanel());
         return;
     }
 
     let rawSteps = queryWasmString('mantiq_getQMSteps');
     if (!rawSteps) {
-        algBody.innerHTML = algHtml || '<div class="solution-empty">No algebraic proof available for this expression.</div>';
-        qmBody.innerHTML = qmHtml || '<div class="solution-empty">No Quine-McCluskey steps available.</div>';
-
-        // Store raw text for copying
-        algBody.dataset.rawProof = rawAlgText.trim();
-        qmBody.dataset.rawProof = rawQmText.trim();
-
-        setAlgProofAvailability(!!algHtml);
+        qmBody.innerHTML = '<div class="solution-empty">No Quine-McCluskey steps available.</div>';
+        qmBody.dataset.rawProof = '';
+        setAlgProofAvailability(renderProofPanel());
         return;
     }
 
@@ -101,17 +95,13 @@ function renderSolutionView() {
 
     const lines = rawSteps.split('\n');
     let qmHtml = '';
-    let algHtml = '';
     let rawQmText = '';
-    let rawAlgText = '';
-    let isAlgebraicSection = false;
 
     let stepCounter = 0;
     let sectionOpen = false;
     let stepOpen = false;
     let blockOpen = false;
     let formCls = '';
-    let pendingAlgebraicReason = null;
 
     const detectForm = (text) => {
         const lower = text.toLowerCase();
@@ -186,8 +176,7 @@ function renderSolutionView() {
     const mCovers = (str) => bracketTokens(str).map(t => /^\d+$/.test(t) ? `m${t}` : t);
 
     const appendHtml = (str) => {
-        if (isAlgebraicSection) algHtml += str;
-        else qmHtml += str;
+        qmHtml += str;
     };
 
     // Merge and prime-implicant/essential lines used to render as one
@@ -246,8 +235,7 @@ function renderSolutionView() {
     const closeSection = () => { closeStep(); if (sectionOpen) { appendHtml('</div>'); sectionOpen = false; } };
 
     lines.forEach(line => {
-        if (isAlgebraicSection) rawAlgText += line + '\n';
-        else rawQmText += line + '\n';
+        rawQmText += line + '\n';
 
         const trimmed = line.trim();
         if (!trimmed) return;
@@ -273,7 +261,6 @@ function renderSolutionView() {
             }
 
             closeSection();
-            isAlgebraicSection = cleanTitle.toLowerCase().includes('algebraic');
             const df = detectForm(cleanTitle);
             if (df) formCls = df; // keep prior color through generic-titled sections
             isFinalResultSection = /final minimization result/i.test(cleanTitle);
@@ -304,36 +291,6 @@ function renderSolutionView() {
         }
 
         if (!blockOpen) { appendHtml('<div class="qm-block">'); blockOpen = true; }
-
-        // --- Algebraic-proof lines (unrelated logger, kept as-is) ----------
-        if (trimmed.startsWith('-- (') && trimmed.endsWith(') -->')) {
-            pendingAlgebraicReason = trimmed.substring(4, trimmed.length - 5);
-            return;
-        }
-        if (pendingAlgebraicReason !== null) {
-            const isGiven = (pendingAlgebraicReason === 'Given');
-            const isSimplified = (pendingAlgebraicReason === 'Already Simplified');
-            const noDialog = isGiven || isSimplified;
-            let displayExpr = trimmed;
-            if (isGiven && typeof applySymbolReplacements === 'function') {
-                displayExpr = applySymbolReplacements(displayExpr)
-                    .replace(/\bXOR\b/gi, '⊕')
-                    .replace(/\bXNOR\b/gi, '⊙')
-                    .replace(/\bOR\b/gi, '+')
-                    .replace(/\bNOT\b/gi, '!');
-            }
-            appendHtml(`
-                <div class="qm-row algebraic-step${noDialog ? ' no-rule-dialog' : ''}" data-rule="${escapeHtml(pendingAlgebraicReason)}" data-expr="${escapeHtml(displayExpr)}"${noDialog ? '' : ' title="Click to view rule details and examples"'}>
-                    <div class="alg-expr">${formatExprHtml(displayExpr)}</div>
-                    <div class="alg-reason">
-                        <span class="alg-by">${isGiven || isSimplified ? '' : 'by'}</span>
-                        <span class="alg-rule">${escapeHtml(pendingAlgebraicReason)}</span>
-                    </div>
-                </div>
-            `);
-            pendingAlgebraicReason = null;
-            return;
-        }
 
         // --- "--- Pass 1 (Grouping size 2) ---" subheaders -----------------
         let m;
@@ -508,41 +465,7 @@ function renderSolutionView() {
         .replace(/\n{3,}/g, '\n\n')
         .trim();
 
-    const currentExpr = (_state.expression || (elements.input && elements.input.value) || '').trim();
-    const isShorthand = _isShorthandInput(currentExpr);
-
-    if (isShorthand) {
-        algBody.innerHTML = '';
-        algBody.dataset.rawProof = '';
-        setAlgProofAvailability(false);
-    } else if (algHtml) {
-        algBody.innerHTML = algHtml;
-        algBody.dataset.rawProof = rawAlgText
-            .replace(/\r/g, '')
-            .replace(/===.*?===\n/g, '')
-            .replace(/^[ \t]+/gm, '')
-            .replace(/(--\s*\(.*?\)\s*-->)\s*\n\s*/g, '$1 ')
-            .trim();
-        setAlgProofAvailability(true);
-    } else {
-        const now = Date.now();
-        const elapsed = now - (window._proofStartTime || 0);
-        if (elapsed < 3000) {
-            algBody.innerHTML = '<div class="solution-empty thinking-spinner"><span class="thinking-dots">Thinking</span></div>';
-            setAlgProofAvailability(true);
-            if (window._algThinkingTimeout) clearTimeout(window._algThinkingTimeout);
-            window._algThinkingTimeout = setTimeout(() => {
-                const bodyEl = document.getElementById('alg-body');
-                if (bodyEl && bodyEl.querySelector('.thinking-spinner')) {
-                    bodyEl.innerHTML = '<div class="solution-empty">No proof logged.</div>';
-                    setAlgProofAvailability(false);
-                }
-            }, Math.max(100, 3000 - elapsed));
-        } else {
-            algBody.innerHTML = '<div class="solution-empty">No proof logged.</div>';
-            setAlgProofAvailability(false);
-        }
-    }
+    setAlgProofAvailability(renderProofPanel());
 }
 
 // Render Alternative Solutions list

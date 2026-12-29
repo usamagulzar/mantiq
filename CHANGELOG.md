@@ -12,15 +12,22 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   student-facing overview of the app's features, quick-start steps, and links.
 - Standard open-source repository documentation: `README.md`, `LICENSE`, `CONTRIBUTING.md`,
   `CODE_OF_CONDUCT.md`, `SECURITY.md`, issue templates, and a pull request template.
+- Algebraic proofs can be solved in different ways: pick the laws the proof may use, switch
+  between several proofs, or solve again without a law from its details. When the chosen laws
+  are not enough, Mantiq says which one to add.
+- Every proof step shows what it changed, and expressions that are always 0 or 1 have proofs.
 - `NAND`, `NOR`, `&&` and `||` in expressions, and numbered variables such as `X10` in the API.
 
 ### Changed
+- New proof search that finds much shorter proofs.
+- The dark theme uses neutral greys instead of blue.
 - Rewrote the WebAssembly engine. The file is less than half the size, and any 6-variable
   function is solved in milliseconds.
 - XOR now binds tighter than OR, as the docs say: `A+B^C` means `A+(B^C)`.
 - Only answers with the fewest terms and then the fewest literals are listed.
 
 ### Fixed
+- Tied inputs on NAND and NOR inverters are drawn as one wire that splits at a joint.
 - Numbered variables: `A1B0 + A1B0'` gives `A1`, not `AB`.
 - Proof steps keep their brackets, and every proof ends at the selected answer.
 - NAND-only and NOR-only circuits and Verilog match the expression.

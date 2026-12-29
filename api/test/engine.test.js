@@ -89,23 +89,46 @@ for (const [mode, name] of [[0, 'AND/OR/NOT'], [1, 'NAND'], [2, 'NOR']]) {
   });
 }
 
-test('every proof line equals the expression, and the last one is the answer', () => {
+const ALL_LAWS = 2047;
+
+test('every proof uses only the chosen laws, keeps the value and ends at the answer', () => {
   call('mantiq_setImplementation', 0);
   let lines = 0;
-  for (let k = 0; k < 150; k++) {
+  for (let k = 0; k < 120; k++) {
     const e = expr(1 + Math.floor(rnd() * 4));
     call('mantiq_setExpression', e);
     call('mantiq_setSOP', k % 2);
     call('mantiq_runAlgebraicProof');
-    if (call('mantiq_isAlwaysTrue') || call('mantiq_isAlwaysFalse')) continue;   // nothing to prove
     const table = rows(JSON.parse(str('mantiq_getTruthTableJSON')));
-    const proof = str('mantiq_getQMSteps').split(`=== Algebraic Proof (${k % 2 ? 'SOP' : 'POS'}) ===`)[1]?.split('\n===');
-    assert.ok(proof, e);
-    const steps = [...proof[0].matchAll(/--> *\n([^\n]+)/g)].map((m) => m[1]);
-    assert.ok(steps.length, e);
-    for (const line of steps) for (const [env, want] of table) assert.equal(evalText(line, env), want, `${line} for ${e}`);
-    assert.equal(steps.at(-1).trim(), str('mantiq_getSimplifiedExpr'), e);
-    lines += steps.length;
+    const answer = str('mantiq_getSimplifiedExpr').replace('TRUE', '1').replace('FALSE', '0');
+    for (const laws of [ALL_LAWS, Math.floor(rnd() * 2048)]) {
+      call('mantiq_setProofLaws', laws);
+      const proof = JSON.parse(str('mantiq_getProofJSON'));
+      if (laws === ALL_LAWS) assert.ok(proof.ways.length, e);
+      else if (!proof.ways.length) assert.ok(proof.needs.length && proof.needs.every((law) => !(laws >> law & 1)), e);
+      for (const { without, steps } of [...proof.ways, { without: -1, steps: proof.partial ?? [] }]) {
+        for (const { law, text } of steps) {
+          assert.ok(laws >> law & 1 && law !== without, `law ${law} for ${e}`);
+          for (const [env, want] of table) assert.equal(evalText(text, env), want, `${text} for ${e}`);
+        }
+        if (proof.ways.length && steps.length) assert.equal(steps.at(-1).text, answer, e);
+        lines += steps.length;
+      }
+    }
   }
+  call('mantiq_setProofLaws', ALL_LAWS);
   assert.ok(lines > 150);
+});
+
+test('a law that is needed but not allowed is named, and allowing it finishes the proof', () => {
+  call('mantiq_setExpression', "A'B'C+A'BC+AB'C+ABC'+ABC");
+  call('mantiq_setSOP', 1);
+  call('mantiq_runAlgebraicProof');
+  call('mantiq_setProofLaws', 1 << 9);   // consensus only
+  const stuck = JSON.parse(str('mantiq_getProofJSON'));
+  assert.deepEqual([stuck.ways, stuck.needs], [[], [6]]);
+  call('mantiq_setProofLaws', 1 << 9 | 1 << 6);
+  const done = JSON.parse(str('mantiq_getProofJSON'));
+  assert.equal(done.ways[0].steps.at(-1).text, 'C + AB');
+  call('mantiq_setProofLaws', ALL_LAWS);
 });

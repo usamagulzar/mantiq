@@ -1080,11 +1080,11 @@ function exportKMapPNGDirect() {
     const isDark = document.body.classList.contains('dark-theme') || 
                    (rootStyle.getPropertyValue('--bg-primary') && rootStyle.getPropertyValue('--bg-primary').trim().startsWith('#0'));
     
-    const bgColor = isDark ? '#0F172A' : '#F8FAFC';
-    const cardBgColor = isDark ? '#1E293B' : '#FFFFFF';
-    const borderColor = isDark ? '#334155' : '#E2E8F0';
-    const textPrimary = isDark ? '#F8FAFC' : '#1E293B';
-    const textMuted = isDark ? '#94A3B8' : '#64748B';
+    const bgColor = isDark ? '#0f1011' : '#F8FAFC';
+    const cardBgColor = isDark ? '#191a1c' : '#FFFFFF';
+    const borderColor = isDark ? '#2c2e31' : '#E2E8F0';
+    const textPrimary = isDark ? '#f4f4f5' : '#1E293B';
+    const textMuted = isDark ? '#a6a9ae' : '#64748B';
     const accentColor = isDark ? '#3B82F6' : '#2563EB';
 
     // 1. Draw Canvas Background

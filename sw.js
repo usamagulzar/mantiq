@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mantiq-cache-v2.4.0';
+const CACHE_NAME = 'mantiq-cache-v2.5.0';
 
 const urlsToCache = [
   './app.html',
@@ -38,6 +38,7 @@ const urlsToCache = [
   './js/xor-detector.js',
   './js/circuit-recognizer.js',
   './js/ui-core.js',
+  './js/proof-view.js',
   './js/solution-renderer.js',
   './js/app-core.js',
   './js/rule-modal.js',

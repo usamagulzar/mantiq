@@ -228,7 +228,8 @@ mantiq/
 │   ├── simulation.js        # Live gate-level simulation logic
 │   ├── kmap.js               # Karnaugh map rendering
 │   ├── truth-table.js       # Truth table rendering
-│   ├── solution-renderer.js # Algebraic proof rendering
+│   ├── proof-view.js        # Algebraic proof and law picker
+│   ├── solution-renderer.js # Quine-McCluskey steps
 │   ├── rule-modal.js        # Boolean law reference modal
 │   ├── modals-events.js     # Modal open/close wiring
 │   ├── tutorial.js          # Onboarding tour, tips, Help FAB

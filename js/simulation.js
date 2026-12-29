@@ -398,8 +398,13 @@ function generateSVGForSimulation(root, panelId = 'p', panelType = 'simOrig') {
             const portSpacing = 18;
             const startPortY = y - ((numInputs - 1) * portSpacing) / 2;
             
-            // Draw input pins
-            for (let i = 0; i < numInputs; i++) {
+            // Draw input pins. On a NAND/NOR inverter the one input splits into two.
+            const pin = (px, py, w, h) => `<rect x="${px}" y="${py}" width="${w}" height="${h}" fill="url(#metal-pin-${panelId})" filter="url(#trace-3d-inactive-${panelId})"/>`;
+            const tied = numInputs === 1 && (node.type === 'NAND' || node.type === 'NOR');
+            if (tied) {
+                svgContent += pin(x - 35, y - 2, 6, 4) + pin(x - 31, y - 9, 4, 18) + pin(x - 29, y - 9, 14, 4) + pin(x - 29, y + 5, 14, 4);
+            }
+            for (let i = 0; i < numInputs && !tied; i++) {
                 const py = startPortY + i * portSpacing;
                 const pinStartX = x - 35;
                 const pinEndX = x - 15;

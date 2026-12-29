@@ -182,15 +182,15 @@
     </style>
 
     <link rel="stylesheet" href="css/fonts.css?v=2.0.3">
-    <link rel="stylesheet" href="css/vars.css?v=2.4.0">
-    <link rel="stylesheet" href="css/layout.css?v=2.4.0">
-    <link rel="stylesheet" href="css/topbar.css?v=2.4.0">
-    <link rel="stylesheet" href="css/panels.css?v=2.4.0">
-    <link rel="stylesheet" href="css/solution.css?v=2.4.0">
-    <link rel="stylesheet" href="css/views.css?v=2.4.0">
-    <link rel="stylesheet" href="css/kmap.css?v=2.4.0">
-    <link rel="stylesheet" href="css/about.css?v=2.4.0">
-    <link rel="stylesheet" href="css/responsive.css?v=2.4.0">
+    <link rel="stylesheet" href="css/vars.css?v=2.5.0">
+    <link rel="stylesheet" href="css/layout.css?v=2.5.0">
+    <link rel="stylesheet" href="css/topbar.css?v=2.5.0">
+    <link rel="stylesheet" href="css/panels.css?v=2.5.0">
+    <link rel="stylesheet" href="css/solution.css?v=2.5.0">
+    <link rel="stylesheet" href="css/views.css?v=2.5.0">
+    <link rel="stylesheet" href="css/kmap.css?v=2.5.0">
+    <link rel="stylesheet" href="css/about.css?v=2.5.0">
+    <link rel="stylesheet" href="css/responsive.css?v=2.5.0">
     <link rel="stylesheet" href="css/integrity.css?v=1.0.2">
 </head>
 
@@ -556,17 +556,30 @@
                                     <button class="concept-info-btn" data-concept="algebraic_proof" aria-label="What is this?">?</button>
                                 </div>
                                 <div class="panel-actions">
+                                    <button id="proof-laws-btn" class="action-link-btn" title="Choose which laws the proof may use" aria-expanded="false" aria-controls="proof-laws">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"></path><circle cx="16" cy="6" r="2"></circle><circle cx="8" cy="12" r="2"></circle><circle cx="14" cy="18" r="2"></circle></svg>
+                                        <span>Laws</span>
+                                    </button>
                                     <button id="copy-alg-btn" class="action-link-btn" title="Copy proof">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                                         <span>Copy</span>
                                     </button>
                                 </div>
                             </div>
+                            <div class="proof-laws" id="proof-laws" hidden>
+                                <div class="proof-laws-head">
+                                    <span>Use only these laws</span>
+                                    <button type="button" id="proof-laws-all">All</button>
+                                    <button type="button" id="proof-laws-none">None</button>
+                                </div>
+                                <div class="proof-law-list" id="proof-law-list"></div>
+                            </div>
+                            <div class="proof-ways" id="proof-ways" aria-label="Ways to prove it"></div>
                             <div class="solution-content-wrapper" id="alg-body">
                                 <!-- Injected by JS -->
                             </div>
                             <div class="alg-note-footer">
-                                <span>This is an experimental feature to help guide you. Since it's computer-generated, the steps might look a bit different from how a human would solve it!</span>
+                                <span>Tap a step to see its law. Use Laws to pick the ones you want.</span>
                             </div>
                         </div>
                         <div class="solution-panel glass-panel" id="panel-qm">
@@ -1464,21 +1477,22 @@
     </div>
 
     <script src="js/three.min.js?v=2.2.12"></script>
-    <script src="js/svg-icons.js?v=2.4.0"></script>
-    <script src="js/worker-bridge.js?v=2.4.0"></script>
-    <script src="js/zoom-pan.js?v=2.4.0"></script>
-    <script src="js/xor-detector.js?v=2.4.0"></script>
-    <script src="js/circuit-recognizer.js?v=2.4.0"></script>
-    <script src="js/ui-core.js?v=2.4.0"></script>
-    <script src="js/truth-table.js?v=2.4.0"></script>
-    <script src="js/circuit.js?v=2.4.0"></script>
-    <script src="js/simulation.js?v=2.4.0"></script>
-    <script src="js/kmap.js?v=2.4.0"></script>
-    <script src="js/solution-renderer.js?v=2.4.0"></script>
-    <script src="js/app-core.js?v=2.4.0"></script>
-    <script src="js/rule-modal.js?v=2.4.0"></script>
-    <script src="js/modals-events.js?v=2.4.0"></script>
-    <script src="js/tutorial.js?v=2.4.0"></script>
+    <script src="js/svg-icons.js?v=2.5.0"></script>
+    <script src="js/worker-bridge.js?v=2.5.0"></script>
+    <script src="js/zoom-pan.js?v=2.5.0"></script>
+    <script src="js/xor-detector.js?v=2.5.0"></script>
+    <script src="js/circuit-recognizer.js?v=2.5.0"></script>
+    <script src="js/ui-core.js?v=2.5.0"></script>
+    <script src="js/truth-table.js?v=2.5.0"></script>
+    <script src="js/circuit.js?v=2.5.0"></script>
+    <script src="js/simulation.js?v=2.5.0"></script>
+    <script src="js/kmap.js?v=2.5.0"></script>
+    <script src="js/proof-view.js?v=2.5.0"></script>
+    <script src="js/solution-renderer.js?v=2.5.0"></script>
+    <script src="js/app-core.js?v=2.5.0"></script>
+    <script src="js/rule-modal.js?v=2.5.0"></script>
+    <script src="js/modals-events.js?v=2.5.0"></script>
+    <script src="js/tutorial.js?v=2.5.0"></script>
     <script src="js/html2canvas.min.js"></script>
 
     <!-- Register the service worker so the app actually caches assets and works offline -->
