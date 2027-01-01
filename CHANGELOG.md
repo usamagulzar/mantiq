@@ -13,7 +13,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Learn**: twelve short lessons, from 0 and 1 to a circuit on a breadboard, with examples
   that open in the view they are about. `app.html#learn` opens the list.
 - **Breadboard** view: finds the fewest 74-series chips for a function, places them on a
-  breadboard and lists every wire. It runs offline, powered by BreadWeaver.
+  breadboard and wires them. It runs offline, powered by BreadWeaver.
 - In-app **About Mantiq** page, accessible from the Help FAB, giving a user- and
   student-facing overview of the app's features, quick-start steps, and links.
 - Standard open-source repository documentation: `README.md`, `LICENSE`, `CONTRIBUTING.md`,
@@ -25,6 +25,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `NAND`, `NOR`, `&&` and `||` in expressions, and numbered variables such as `X10` in the API.
 
 ### Changed
+- The Breadboard view has two panels like the K-map. Beside the board are the equations of the
+  circuit it built, gate by gate with live values, in place of the list of wiring steps.
 - The Breadboard view finds circuits for irregular functions of 5 and 6 variables that it gave up
   on before, with any chips or with only yours.
 - Rewrote the home page, What's Mantiq, Why Mantiq, the formats, examples, privacy, terms and

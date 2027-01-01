@@ -85,7 +85,7 @@ const TOUR_STEPS = [
   {
     selector: '#btn-view-breadboard, #breadboard-container',
     title: 'Breadboard',
-    body: `The fewest chips that make your function, with every wire placed. Click a step to see where it goes, and flip the switches to test it.`,
+    body: `The fewest chips that make your function, with every wire placed. Click an equation to see its gate and wires, and flip the switches to test it.`,
     onEnter: () => {
         const btn = document.getElementById('btn-view-breadboard');
         if (btn) btn.dispatchEvent(new Event('click', { bubbles: true }));
