@@ -29,7 +29,7 @@ const CONCEPT_NOTES = {
   },
   breadboard: {
     title: 'Build it for real',
-    body: `Mantiq looks for the fewest 74-series chips that make your function, puts them on a breadboard and routes every wire. "Fewest possible" means the search proved that no smaller set of its chips works. "Best found" means it ran out of time before proving that.`,
+    body: `Mantiq looks for the fewest 74-series chips that make your function, puts them on a breadboard and routes every wire. "Fewest possible" means the search proved that no smaller set of its chips works. "Best found" means it ran out of time before proving that. Open <b>My chips</b> to enter what is in your kit, and Mantiq builds the circuit from those chips only.`,
     tip: `Click a step to see where it goes on the board. Flip the switches to test the circuit before you build it.`
   },
   verilog_gate: {
@@ -645,6 +645,10 @@ const LEARN_CONTENT = {
       {
         heading: 'Fewest gates is not fewest chips',
         body: `<code>AB + C</code> has one AND and one OR. Built like that, it takes two chips with most of their gates unused. But <code>AB + C = ((AB)'C')'</code> needs only NANDs, so a single 7400 is enough. The Breadboard view searches for this kind of saving, so its circuit can look different from the diagram.`
+      },
+      {
+        heading: 'With the chips you have',
+        body: `A lab kit rarely has the perfect chip. Click <b>My chips</b> and enter how many of each you have. Mantiq then uses only those, for example four NANDs in place of an XOR. If your chips are not enough, it says so and names chips that would do. NAND or NOR alone can make any function, if you have enough of them. AND and OR alone cannot, because nothing in them inverts.`
       },
       {
         heading: 'Build it',

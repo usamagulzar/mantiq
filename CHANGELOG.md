@@ -8,6 +8,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **My chips** in the Breadboard view: enter how many of each chip you have, and Mantiq builds
+  the circuit from those only. If they are not enough, it says so and names chips that would do.
 - **Learn**: twelve short lessons, from 0 and 1 to a circuit on a breadboard, with examples
   that open in the view they are about. `app.html#learn` opens the list.
 - **Breadboard** view: finds the fewest 74-series chips for a function, places them on a

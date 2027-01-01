@@ -33,7 +33,7 @@ Change the expression, or a single cell of the K-map, and every view follows.
 |---|---|
 | **Simulation** | The original and the simplified circuit side by side, sharing the same switches. |
 | **Diagram** | Both circuits in standard gate symbols. Set the most inputs a gate may have, or use only NAND or only NOR. |
-| **Breadboard** | The fewest 74-series chips Mantiq can find for the job, where they go, and every wire. Powered by BreadWeaver. |
+| **Breadboard** | The fewest 74-series chips Mantiq can find for the job, where they go, and every wire. It can also build from only the chips you have. Powered by BreadWeaver. |
 | **Verilog** | Gate-level and dataflow modules, with a testbench if you want one. |
 | **K-Map** | Coloured groups for 2 to 6 variables, wrapping groups, and a 3D view for 5 and 6. Click cells to edit. |
 | **Truth Table** | Every row, with a waveform beside it. |
