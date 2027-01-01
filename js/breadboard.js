@@ -5,8 +5,10 @@
     'use strict';
 
     const MAX_INPUTS = 6;
-    // Longest search, small functions finish much sooner
+    // Aim for the search, small functions finish much sooner and hard ones need longer for the wiring
     const SEARCH_SECONDS = 15;
+    // When to say that a search will take a while
+    const SLOW_AFTER = 6000;
     // Wait for typing to pause before a search starts
     const START_DELAY = 350;
     const OUTPUT = 'Y';
@@ -132,7 +134,11 @@
                 done.set(key, answer);
                 showBoard(key, vars, answer.board);
             };
-            worker = new Worker('wasm/breadweaver-worker.js?v=2.8.0');
+            timer = setTimeout(() => {
+                const note = document.querySelector('#bb-board .bb-message span:last-child');
+                if (note) note.textContent = 'This is a hard one. It can take about half a minute…';
+            }, SLOW_AFTER);
+            worker = new Worker('wasm/breadweaver-worker.js?v=2.8.1');
             worker.onmessage = (e) => finish(e.data);
             worker.onerror = (e) => finish({ error: e.message || 'worker failed to start' });
             worker.postMessage({ text, seconds: SEARCH_SECONDS, stock: chips });

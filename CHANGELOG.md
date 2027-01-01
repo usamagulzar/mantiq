@@ -25,6 +25,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `NAND`, `NOR`, `&&` and `||` in expressions, and numbered variables such as `X10` in the API.
 
 ### Changed
+- The Breadboard view finds circuits for irregular functions of 5 and 6 variables that it gave up
+  on before, with any chips or with only yours.
 - Rewrote the home page, What's Mantiq, Why Mantiq, the formats, examples, privacy, terms and
   contact pages, the tour, the view guides and the README, and took new screenshots.
 - Google Analytics no longer receives the part of a shared link that holds the expression.

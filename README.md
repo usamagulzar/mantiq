@@ -92,9 +92,9 @@ After the first visit it opens without internet.
 
 Mantiq handles one output, up to 6 variables, and circuits without memory. For flip-flops,
 counters or a whole processor, use a circuit designer such as
-[Logisim-evolution](https://github.com/logisim-evolution/logisim-evolution). Some irregular
-functions of 5 or 6 variables do not fit on one breadboard, and Mantiq says so when that
-happens.
+[Logisim-evolution](https://github.com/logisim-evolution/logisim-evolution). Now and
+then an irregular function of 5 or 6 variables does not fit on one breadboard, and Mantiq says
+so when that happens.
 
 ## Run it on your computer
 

@@ -674,7 +674,7 @@ const LEARN_CONTENT = {
       },
       {
         heading: 'Limits',
-        body: `The view handles up to 6 variables and one breadboard. Some irregular functions of 5 or 6 variables need more chips than fit, and Mantiq tells you when that happens.`
+        body: `The view handles up to 6 variables and one breadboard. Irregular functions of 5 or 6 variables can take half a minute, and now and then one does not fit on it. Mantiq tells you when that happens.`
       }
     ],
     tries: [
