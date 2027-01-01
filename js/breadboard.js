@@ -12,6 +12,11 @@
     const OUTPUT = 'Y';
     const COLOURS = ['#2f6fdb', '#d9822b', '#8e44ad', '#00897b', '#c2185b', '#7cb342', '#0097a7', '#6d4c41', '#5e6ad2', '#b7950b'];
 
+    // The chips the engine knows, and how many of one kind may be entered
+    const PARTS = [['7400', 'NAND'], ['7402', 'NOR'], ['7404', 'NOT'], ['7408', 'AND'], ['7432', 'OR'], ['7486', 'XOR']];
+    const MAX_STOCK = 9;
+    const STOCK_KEY = 'mantiq-my-chips';
+
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -24,6 +29,69 @@
     let wantedKey = null;
     let activeStep = -1;
     let box = null;
+
+    // ── My chips ─────────────────────────────────────────────────────────────
+
+    // Whether only these chips may be used, and how many of each there are
+    const stock = { on: false, count: Object.fromEntries(PARTS.map(([part]) => [part, 0])) };
+    try {
+        const saved = JSON.parse(localStorage.getItem(STOCK_KEY)) || {};
+        stock.on = saved.on === true;
+        for (const [part] of PARTS) stock.count[part] = clampStock(saved.count && saved.count[part]);
+    } catch (_) { /* nothing saved, or storage is off */ }
+
+    function clampStock(n) {
+        return Math.min(Math.max(Math.floor(Number(n)) || 0, 0), MAX_STOCK);
+    }
+
+    const stockText = () => stock.on ? PARTS.map(([part]) => `${part}:${stock.count[part]}`).join(' ') : '';
+
+    function buildStock() {
+        $('bb-stock').innerHTML = `<label class="bb-only"><input type="checkbox" id="bb-only"><span>Only use the chips I have</span></label><ul>${
+            PARTS.map(([part, kind]) => `<li data-part="${part}"><span><b>${part}</b> ${kind}</span>
+                <span class="bb-count"><button type="button" data-by="-1" aria-label="One ${part} less">−</button><output>0</output><button type="button" data-by="1" aria-label="One ${part} more">+</button></span></li>`).join('')
+        }</ul><button type="button" class="bb-done">Done</button>`;
+        showStock();
+    }
+
+    function showStock() {
+        $('bb-only').checked = stock.on;
+        $('bb-stock').classList.toggle('off', !stock.on);
+        $('bb-stock-btn').classList.toggle('on', stock.on);
+        document.querySelectorAll('#bb-stock li').forEach((li) => {
+            const n = stock.count[li.dataset.part];
+            li.querySelector('output').textContent = n;
+            li.classList.toggle('none', !n);
+            li.querySelector('[data-by="-1"]').disabled = n === 0;
+            li.querySelector('[data-by="1"]').disabled = n === MAX_STOCK;
+        });
+    }
+
+    function stockChanged() {
+        try { localStorage.setItem(STOCK_KEY, JSON.stringify(stock)); } catch (_) { /* not saved */ }
+        showStock();
+        window.renderBreadboard();
+    }
+
+    function openStock(open) {
+        $('bb-stock').hidden = !open;
+        $('bb-stock-btn').setAttribute('aria-expanded', open);
+    }
+
+    // The chips are not enough: say so, and offer what would do
+    function showShort({ impossible, add }) {
+        const more = Object.entries(add || {}).filter(([part, n]) => stock.count[part] + n <= MAX_STOCK);
+        const whole = more.length > 0 && more.length === Object.keys(add).length;
+        showMessage(impossible ? 'This function cannot be made from your chips.' : 'No way found to make this function from your chips.');
+        const list = more.map(([part, n]) => `${n} more ${part}`).join(' and ');
+        $('bb-board').firstChild.insertAdjacentHTML('beforeend', `<div class="bb-choices">${
+            whole ? `<button type="button" id="bb-add">Try with ${list}</button>` : ''}<button type="button" id="bb-any">Use any chips</button></div>`);
+        if (whole) $('bb-add').addEventListener('click', () => {
+            more.forEach(([part, n]) => { stock.count[part] += n; });
+            stockChanged();
+        });
+        $('bb-any').addEventListener('click', () => { stock.on = false; stockChanged(); });
+    }
 
     // ── Search ───────────────────────────────────────────────────────────────
 
@@ -39,12 +107,17 @@
         return `name board\ninputs ${inputs}\noutputs ${OUTPUT}\nminterms ${OUTPUT} ${minterms.join(' ')}\ndontcares ${OUTPUT} ${dontCares.join(' ')}\n`;
     }
 
-    function search(key, vars, text) {
-        showMessage('Finding the fewest chips and wiring them up…', true);
+    function search(key, vars, text, chips) {
+        showMessage(chips ? 'Building it from your chips…' : 'Finding the fewest chips and wiring them up…', true);
         timer = setTimeout(() => {
             const finish = (answer) => {
                 stopSearch();
                 if (key !== wantedKey) return;
+                if (answer.stock) {
+                    done.set(key, answer);
+                    showShort(answer.stock);
+                    return;
+                }
                 if (answer.error) {
                     wantedKey = null;
                     const tooBig = /fit|board/.test(answer.error);
@@ -56,13 +129,13 @@
                     return;
                 }
                 if (done.size >= 30) done.delete(done.keys().next().value);
-                done.set(key, answer.board);
+                done.set(key, answer);
                 showBoard(key, vars, answer.board);
             };
-            worker = new Worker('wasm/breadweaver-worker.js?v=2.7.0');
+            worker = new Worker('wasm/breadweaver-worker.js?v=2.8.0');
             worker.onmessage = (e) => finish(e.data);
             worker.onerror = (e) => finish({ error: e.message || 'worker failed to start' });
-            worker.postMessage({ text, seconds: SEARCH_SECONDS });
+            worker.postMessage({ text, seconds: SEARCH_SECONDS, stock: chips });
         }, START_DELAY);
     }
 
@@ -80,7 +153,8 @@
         const n = vars.length;
         const always = _state.isAlwaysTrue ? 1 : _state.isAlwaysFalse ? 0 : null;
         const text = always === null && n >= 1 && n <= MAX_INPUTS ? circuitText(n, map.minterms, map.dontCares) : '';
-        const key = JSON.stringify([vars, always, text]);
+        const chips = stockText();
+        const key = JSON.stringify([vars, always, text, text && chips]);
         if (key === wantedKey) return;
         stopSearch();
         wantedKey = key;
@@ -89,9 +163,11 @@
         } else if (!text) {
             showMessage(`A breadboard can be made for functions of up to ${MAX_INPUTS} variables.`);
         } else if (done.has(key)) {
-            showBoard(key, vars, done.get(key));
+            const answer = done.get(key);
+            if (answer.stock) showShort(answer.stock);
+            else showBoard(key, vars, answer.board);
         } else {
-            search(key, vars, text);
+            search(key, vars, text, chips);
         }
     };
 
@@ -166,7 +242,7 @@
         const list = Object.entries(counts).map(([part, c]) => `<li><b>${c.n} × ${part}</b><span>${c.kind} gates</span></li>`).join('');
         const total = chips.length;
         $('bb-chips').innerHTML = `<div class="bb-total"><strong>${total ? `${total} chip${total > 1 ? 's' : ''}` : 'No chips needed'}</strong>${
-            total ? `<span class="bb-badge${board.proven ? ' proven' : ''}">${board.proven ? 'Fewest possible' : 'Best found'}</span>` : ''}</div>${list ? `<ul>${list}</ul>` : ''}`;
+            total ? `<span class="bb-badge${board.proven ? ' proven' : ''}">${!board.proven ? 'Best found' : stock.on ? 'Fewest from yours' : 'Fewest possible'}</span>` : ''}</div>${list ? `<ul>${list}</ul>` : ''}`;
         let group = '';
         let html = '';
         shown.steps.forEach((s, i) => {
@@ -433,6 +509,22 @@
     }
 
     bindBoard();
+    buildStock();
+    $('bb-stock-btn').addEventListener('click', () => openStock($('bb-stock').hidden));
+    $('bb-only').addEventListener('change', (e) => { stock.on = e.target.checked; stockChanged(); });
+    $('bb-stock').addEventListener('click', (e) => {
+        if (e.target.closest('.bb-done')) { openStock(false); $('bb-stock-btn').focus(); return; }
+        const button = e.target.closest('[data-by]');
+        if (!button) return;
+        const { part } = button.closest('li').dataset;
+        stock.count[part] = clampStock(stock.count[part] + Number(button.dataset.by));
+        // Entering a chip means you want to use it
+        if (button.dataset.by === '1') stock.on = true;
+        stockChanged();
+    });
+    $('bb-stock').addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { openStock(false); $('bb-stock-btn').focus(); }
+    });
     $('bb-steps').addEventListener('click', (e) => {
         const button = e.target.closest('.bb-step');
         if (button) selectStep(Number(button.dataset.step));

@@ -82,6 +82,57 @@ html.light-mode #breadboard-container {
 .bb-empty .bb-side, #breadboard-container.bb-empty .zoom-controls, .bb-empty #bb-export { display: none; }
 .bb-empty #bb-board { cursor: default; }
 
+/* My chips: opens over the board, under the header */
+.bb-panel { position: relative; }
+.bb-panel .panel-header { position: relative; }
+#bb-stock-btn { white-space: nowrap; }
+#bb-stock-btn.on { color: var(--accent); background: var(--accent-light); }
+
+#bb-stock {
+    position: absolute;
+    top: 62px;
+    right: 16px;
+    z-index: 5;
+    width: 300px;
+    max-width: calc(100% - 32px);
+    max-height: calc(100% - 78px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+#bb-stock[hidden] { display: none; }
+.bb-only { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; font-weight: 600; cursor: pointer; }
+.bb-only input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+#bb-stock ul { list-style: none; margin: 0; padding: 6px 0; border-top: 1px solid var(--border); }
+#bb-stock li { display: flex; align-items: center; justify-content: space-between; padding: 3px 0; }
+#bb-stock li.none > span:first-child, #bb-stock.off li { color: var(--text-secondary); }
+.bb-count { display: flex; align-items: center; }
+.bb-count output { min-width: 28px; text-align: center; font-weight: 600; }
+
+.bb-count button, .bb-done, .bb-choices button {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font: 500 14px/1 var(--font-sans);
+    cursor: pointer;
+}
+
+.bb-count button { width: 34px; height: 34px; font-size: 18px; }
+.bb-count button:disabled { opacity: 0.35; cursor: default; }
+.bb-done { width: 100%; margin-top: 6px; padding: 11px; }
+.bb-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.bb-choices button { padding: 11px 14px; }
+.bb-choices #bb-add { background: var(--accent-light); color: var(--accent); border-color: transparent; }
+.bb-count button:hover:not(:disabled), .bb-done:hover, .bb-choices button:hover { border-color: var(--accent); }
+
 .bb-message {
     height: 100%;
     display: flex;
@@ -194,6 +245,8 @@ html.light-mode #breadboard-container {
 
 @media (max-width: 480px) {
     #bb-export span { display: none; }
+    .bb-panel .panel-actions { gap: 6px; }
+    #bb-stock-btn svg { display: none; }
 }
 
 /* Phones held sideways: board and steps side by side, the page scrolls to the rest */
