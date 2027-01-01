@@ -30,7 +30,7 @@ const CONCEPT_NOTES = {
   breadboard: {
     title: 'Build it for real',
     body: `Mantiq looks for the fewest 74-series chips that make your function, puts them on a breadboard and routes every wire. "Fewest possible" means the search proved that no smaller set of its chips works. "Best found" means it ran out of time before proving that. Open <b>My chips</b> to enter what is in your kit, and Mantiq builds the circuit from those chips only.`,
-    tip: `Click a step to see where it goes on the board. Flip the switches to test the circuit before you build it.`
+    tip: `Click an equation to light up its gate and wires on the board. Flip the switches to test the circuit before you build it.`
   },
   verilog_gate: {
     title: 'Gate level Verilog',
@@ -660,7 +660,7 @@ const LEARN_CONTENT = {
           `Connect the switches, and the LED with its resistor.`,
           `Compare every wire with the drawing, then turn the power on.`
         ],
-        after: `In Mantiq, click a step to light up its place on the board, and click a wire to find its step.`
+        after: `In Mantiq, click an equation to light up its gate and wires, and click a wire to find the gate that drives it. The LED needs a resistor of about 330 Ω.`
       },
       {
         heading: 'When it does not work',
@@ -674,7 +674,7 @@ const LEARN_CONTENT = {
       },
       {
         heading: 'Limits',
-        body: `The view handles up to 6 variables and one breadboard. Some irregular functions of 5 or 6 variables need more chips than fit, and Mantiq tells you when that happens.`
+        body: `The view handles up to 6 variables and one breadboard. Irregular functions of 5 or 6 variables can take half a minute, and now and then one does not fit on it. Mantiq tells you when that happens.`
       }
     ],
     tries: [

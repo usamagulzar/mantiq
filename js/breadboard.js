@@ -1,12 +1,14 @@
-// Breadboard view: the fewest chips for the current function and how to wire them.
+// Breadboard view: the fewest chips for the current function and the wiring.
 // The search runs in the BreadWeaver engine (wasm/breadweaver-worker.js), only while
-// this view is open. This file turns its answer into a drawing and a list of steps.
+// this view is open. This file turns its answer into a drawing and the equations of the circuit.
 (function () {
     'use strict';
 
     const MAX_INPUTS = 6;
-    // Longest search, small functions finish much sooner
+    // Aim for the search, small functions finish much sooner and hard ones need longer for the wiring
     const SEARCH_SECONDS = 15;
+    // When to say that a search will take a while
+    const SLOW_AFTER = 6000;
     // Wait for typing to pause before a search starts
     const START_DELAY = 350;
     const OUTPUT = 'Y';
@@ -27,7 +29,8 @@
     // The function on screen: { key, vars, board }
     let shown = null;
     let wantedKey = null;
-    let activeStep = -1;
+    // What is picked on the board: { nets, holes, gate }, or null
+    let picked = null;
     let box = null;
 
     // ── My chips ─────────────────────────────────────────────────────────────
@@ -132,7 +135,11 @@
                 done.set(key, answer);
                 showBoard(key, vars, answer.board);
             };
-            worker = new Worker('wasm/breadweaver-worker.js?v=2.8.0');
+            timer = setTimeout(() => {
+                const note = document.querySelector('#bb-board .bb-message span:last-child');
+                if (note) note.textContent = 'This is a hard one. It can take about half a minute…';
+            }, SLOW_AFTER);
+            worker = new Worker('wasm/breadweaver-worker.js?v=2.8.1');
             worker.onmessage = (e) => finish(e.data);
             worker.onerror = (e) => finish({ error: e.message || 'worker failed to start' });
             worker.postMessage({ text, seconds: SEARCH_SECONDS, stock: chips });
@@ -175,26 +182,40 @@
         shown = null;
         $('breadboard-container').classList.add('bb-empty');
         $('bb-board').innerHTML = `<div class="bb-message" role="status">${busy ? '<span class="bb-spinner"></span>' : ''}<span>${esc(text)}</span></div>`;
-        $('bb-steps').innerHTML = '';
+        $('bb-equations').innerHTML = '';
         $('bb-chips').innerHTML = '';
     }
 
     // ── Names ────────────────────────────────────────────────────────────────
 
-    // Chips are numbered from left to right, as they sit on the board
+    // Chips are numbered from left to right, as they sit on the board. The wires between
+    // gates get a letter no variable uses and a number, in the order the signals come about
     function prepare(vars, board) {
         const order = board.chips.map((_, i) => i).sort((a, b) => board.chips[a].col - board.chips[b].col);
         const names = { VCC: '5 V', GND: '0 V' };
+        vars.forEach((v, i) => { names[`x${i}`] = v; });
+        const byOut = {};
         board.chips.forEach((chip, ci) => {
             chip.name = `U${order.indexOf(ci) + 1}`;
-            chip.gates.forEach((g) => { names[g.out] = `${chip.name} pin ${g.pins[g.pins.length - 1]}`; });
+            chip.gates.forEach((g) => { byOut[g.out] = { ...g, chip }; });
         });
-        vars.forEach((v, i) => { names[`x${i}`] = formatSubscript(v); });
-        names[OUTPUT] = names[OUTPUT] ? `Output ${OUTPUT}` : OUTPUT;
+        const gates = [];
+        const visit = (net) => {
+            const g = byOut[net];
+            if (!g || gates.includes(g)) return;
+            visit(g.a);
+            visit(g.b);
+            gates.push(g);
+        };
+        Object.keys(byOut).forEach(visit);
+        const letter = [...'NWTGKP'].find((c) => !vars.some((v) => v[0].toUpperCase() === c)) || 'N_';
+        let count = 0;
+        gates.forEach((g) => { names[g.out] = g.out === OUTPUT ? OUTPUT : `${letter}${++count}`; });
+        names[OUTPUT] = OUTPUT;
         const colours = { VCC: 'var(--bb-vcc)', GND: 'var(--bb-gnd)' };
         let k = 0;
         board.wires.forEach((w) => { colours[w.net] = colours[w.net] || COLOURS[k++ % COLOURS.length]; });
-        return { names, colours, chips: order.map((i) => board.chips[i]) };
+        return { names, colours, gates, chips: order.map((i) => board.chips[i]) };
     }
 
     const bit = (mask, row) => (parseInt(mask.charAt(mask.length - 1 - (row >> 2)) || '0', 16) >> (row & 3)) & 1;
@@ -208,51 +229,75 @@
 
     const pinHole = (col, pin) => pin <= 7 ? ['f', col + pin - 1] : ['e', col + 14 - pin];
 
-    // ── Steps ────────────────────────────────────────────────────────────────
+    // ── Equations ────────────────────────────────────────────────────────────
 
-    function buildSteps() {
-        const { board, names, chips } = shown;
-        const steps = [];
-        const add = (group, html, extra) => steps.push({ group, html, holes: [], ...extra });
-        for (const c of chips) {
-            add('Place the chips', `<b>${c.name}</b> is a <b>${c.part}</b>. Put it across the middle gap with the notch on the left and pin 1 in <b>f${c.col}</b>.`,
-                { chip: c.name, holes: [pinHole(c.col, 1)] });
+    const ATOM = 3, AND = 2, XOR = 1, OR = 0;
+    // Longest whole equation worth reading, past it the gate equations say it better
+    const MAX_EQUATION = 160;
+
+    // The expression of one gate from those of its inputs, each as { text, level }
+    function gateExpr(kind, a, b) {
+        // The order of the inputs makes no difference, so variables go by the alphabet and brackets last
+        const rank = (x) => (x.text[0] === '(' ? '~' : '') + x.text;
+        if (kind !== 'NOT' && rank(a) > rank(b)) [a, b] = [b, a];
+        const wrap = (x, level) => x.level < level ? `(${x.text})` : x.text;
+        const not = (x) => ({ text: x.level === ATOM && !x.text.endsWith("'") ? `${x.text}'` : `(${x.text})'`, level: ATOM });
+        const and = () => ({ text: wrap(a, AND) + wrap(b, AND), level: AND });
+        const or = () => ({ text: [a, b].map((x) => x.level === XOR ? `(${x.text})` : x.text).join(' + '), level: OR });
+        switch (kind) {
+            case 'AND': return and();
+            case 'NAND': return not(and());
+            case 'OR': return or();
+            case 'NOR': return not(or());
+            case 'XOR': return { text: `${wrap(a, XOR)} ⊕ ${wrap(b, XOR)}`, level: XOR };
+            default: return not(a);
         }
-        const wire = (group) => (w) => add(group, `<i style="background:${shown.colours[w.net]}"></i><span class="bb-ends">${holeName(w.a)} → ${holeName(w.b)}</span><em>${esc(names[w.net] || w.net)}</em>`,
-            { wire: board.wires.indexOf(w), holes: [w.a, w.b] });
-        const isPower = (w) => w.net === 'VCC' || w.net === 'GND';
-        const reach = (w) => w.length + (w.path.length > 2 ? 100 : 0);
-        board.wires.filter(isPower).forEach(wire('Power wires'));
-        board.wires.filter((w) => !isPower(w)).sort((a, b) => reach(a) - reach(b)).forEach(wire('Signal wires'));
-        for (const x of board.io) {
-            add('Switches and LED', x.kind === 'switch'
-                ? `Switch <b>${esc(names[x.name])}</b> goes to <b>${holeName(x.hole)}</b>. It gives 5 V for 1 and 0 V for 0.`
-                : `LED <b>${OUTPUT}</b>: long leg in <b>${holeName(x.hole)}</b>, short leg through a 330 Ω resistor to a − rail.`,
-                { holes: [x.hole] });
-        }
-        add('Power up', 'Join the two + rails to each other, and the two − rails to each other.', { holes: [['T+', 63], ['B+', 63], ['T-', 63], ['B-', 63]] });
-        add('Power up', 'Connect 5 V to a + rail and 0 V to a − rail. Here the + rails are the outer ones, whatever is printed on your board.', { holes: [['T+', 1], ['T-', 1]] });
-        return steps;
     }
 
+    function gateText(g) {
+        const leaf = (net) => ({ text: shown.names[net] || '', level: ATOM });
+        return gateExpr(g.kind, leaf(g.a), leaf(g.b)).text;
+    }
+
+    // The output written with the variables only, or '' when that gets too long
+    function wholeEquation() {
+        const made = {};
+        for (const g of shown.gates) {
+            const of = (net) => made[net] || { text: shown.names[net] || '', level: ATOM };
+            made[g.out] = gateExpr(g.kind, of(g.a), of(g.b));
+            if (made[g.out].text.length > MAX_EQUATION) return '';
+        }
+        return made[OUTPUT] ? made[OUTPUT].text : '';
+    }
+
+    const gateHoles = (g) => g.pins.map((pin) => pinHole(g.chip.col, pin));
+
     function renderSide() {
-        const { board, chips } = shown;
+        const { board, chips, gates, names } = shown;
         const counts = {};
         chips.forEach((c) => { (counts[c.part] = counts[c.part] || { kind: c.kind, n: 0 }).n++; });
-        const list = Object.entries(counts).map(([part, c]) => `<li><b>${c.n} × ${part}</b><span>${c.kind} gates</span></li>`).join('');
+        const list = Object.entries(counts).map(([part, c]) => `<li><b>${c.n} × ${part}</b><span>${c.kind}</span></li>`).join('');
         const total = chips.length;
         $('bb-chips').innerHTML = `<div class="bb-total"><strong>${total ? `${total} chip${total > 1 ? 's' : ''}` : 'No chips needed'}</strong>${
             total ? `<span class="bb-badge${board.proven ? ' proven' : ''}">${!board.proven ? 'Best found' : stock.on ? 'Fewest from yours' : 'Fewest possible'}</span>` : ''}</div>${list ? `<ul>${list}</ul>` : ''}`;
-        let group = '';
-        let html = '';
-        shown.steps.forEach((s, i) => {
-            if (s.group !== group) {
-                html += `${group ? '</ol>' : ''}<h3>${s.group}</h3><ol>`;
-                group = s.group;
-            }
-            html += `<li><button type="button" class="bb-step" data-step="${i}" aria-pressed="false">${s.html}</button></li>`;
+        if (!gates.length) {
+            $('bb-equations').innerHTML = '';
+            return;
+        }
+        const whole = gates.length > 1 ? wholeEquation() : '';
+        $('bb-equations').innerHTML = `${whole ? `<h3>Circuit equation</h3><p class="bb-whole">${OUTPUT} = ${formatExprHtml(whole)}</p>` : ''}<h3>${gates.length > 1 ? 'Gate by gate' : 'Circuit equation'}</h3><ol>${
+            gates.map((g, i) => `<li><button type="button" class="bb-eq" data-gate="${i}" aria-pressed="false"><i style="background:${shown.colours[g.out] || 'var(--bb-lead)'}"></i><span>${formatExprHtml(names[g.out])} = ${formatExprHtml(gateText(g))}</span><em>${g.chip.name} pin ${g.pins[g.pins.length - 1]}</em><b></b></button></li>`).join('')}</ol>`;
+    }
+
+    // The value of every gate for the switches as they are
+    function showValues() {
+        const row = currentRow();
+        document.querySelectorAll('.bb-eq').forEach((el) => {
+            const value = netValue(shown.gates[el.dataset.gate].out, row);
+            el.querySelector('b').textContent = value;
+            el.classList.toggle('live', !!value);
+            el.setAttribute('aria-pressed', !!picked && picked.gate === Number(el.dataset.gate));
         });
-        $('bb-steps').innerHTML = html + '</ol>';
     }
 
     // ── Drawing ──────────────────────────────────────────────────────────────
@@ -278,7 +323,7 @@
     function boardSvg() {
         const { board, names, colours, chips } = shown;
         const row = currentRow();
-        const step = shown.steps[activeStep];
+        const onChip = picked && picked.gate >= 0 ? shown.gates[picked.gate].chip : null;
         const out = [`<svg id="bb-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Breadboard">`];
         const text = (x, y, size, cls, s) => out.push(`<text x="${x}" y="${y}" font-size="${size}" class="${cls}" text-anchor="middle">${esc(s)}</text>`);
         out.push(`<rect class="bb-base" x="${MX - 32}" y="${MY - 34}" width="${W - 2 * MX + 64}" height="${H - 2 * MY + 68}" rx="10"/>`);
@@ -299,7 +344,7 @@
         }
         for (const c of chips) {
             const x0 = hx(c.col) - 7, x1 = hx(c.col + 6) + 7, y0 = hy('e') - 6, y1 = hy('f') + 6;
-            out.push(`<g class="bb-chip${step && step.chip === c.name ? ' on' : ''}"><title>${c.name}, ${c.part}, ${c.kind} gates</title>`);
+            out.push(`<g class="bb-chip${onChip === c ? ' on' : ''}"><title>${c.name}, ${c.part}, ${c.kind} gates</title>`);
             out.push(`<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="2.5"/><path d="M ${x0} ${(y0 + y1) / 2 - 5} a 5 5 0 0 1 0 10"/>`);
             text((x0 + x1) / 2, (y0 + y1) / 2 + 3.8, 11, 'bb-part', `${c.name}  ${c.part}`);
             for (let pin = 1; pin <= 14; pin++) text(hx(pinHole(c.col, pin)[1]), pin <= 7 ? y1 - 3 : y0 + 8, 6.5, 'bb-pin', pin);
@@ -309,8 +354,8 @@
             const points = w.path.map((h) => `${hx(h[1])},${hy(h[0])}`).join(' ');
             const colour = colours[w.net];
             const live = w.net !== 'VCC' && w.net !== 'GND' && netValue(w.net, row);
-            const dim = step && step.wire !== undefined && step.wire !== i;
-            out.push(`<g class="bb-wire${live ? ' live' : ''}${dim ? ' dim' : ''}"><title>${esc(names[w.net] || w.net)}: ${holeName(w.a)} to ${holeName(w.b)}</title>`);
+            const dim = picked && !picked.nets.includes(w.net);
+            out.push(`<g class="bb-wire${live ? ' live' : ''}${dim ? ' dim' : ''}"><title>${esc(formatSubscript(names[w.net] || w.net))}: ${holeName(w.a)} to ${holeName(w.b)}</title>`);
             if (live) out.push(`<polyline class="bb-glow" points="${points}"/>`);
             out.push(`<polyline class="bb-line" points="${points}" style="stroke:${colour}"/>`);
             for (const h of [w.a, w.b]) out.push(`<circle cx="${hx(h[1])}" cy="${hy(h[0])}" r="2.8" style="fill:${colour}"/>`);
@@ -327,7 +372,7 @@
                 out.push(`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + s * 14}"/><circle class="bb-lead" cx="${cx}" cy="${cy}" r="3"/>`);
                 out.push(`<circle class="bb-key" cx="${cx}" cy="${cy + s * 21}" r="7.2"/>`);
                 text(cx, cy + s * 21 + 3.4, 9.5, 'bb-bit', on ? 1 : 0);
-                text(cx, s < 0 ? cy - 32 : cy + 40, 12, 'bb-name', names[x.name]);
+                text(cx, s < 0 ? cy - 32 : cy + 40, 12, 'bb-name', formatSubscript(names[x.name]));
                 out.push(`<rect class="bb-hit-box" x="${cx - 13}" y="${s < 0 ? cy - 44 : cy - 4}" width="26" height="48"/></g>`);
             } else {
                 const on = bit(x.mask, row);
@@ -338,7 +383,7 @@
                 out.push('</g>');
             }
         }
-        for (const h of step ? step.holes : []) out.push(`<circle class="bb-ring" cx="${hx(h[1])}" cy="${hy(h[0])}" r="7"/>`);
+        for (const h of picked ? picked.holes : []) out.push(`<circle class="bb-ring" cx="${hx(h[1])}" cy="${hy(h[0])}" r="7"/>`);
         out.push('</svg>');
         return out.join('');
     }
@@ -346,22 +391,34 @@
     function draw() {
         $('bb-board').innerHTML = boardSvg();
         applyBox();
+        showValues();
     }
 
     function showBoard(key, vars, board) {
         shown = { key, vars, board, ...prepare(vars, board) };
-        shown.steps = buildSteps();
-        activeStep = -1;
+        picked = null;
         $('breadboard-container').classList.remove('bb-empty');
         renderSide();
         box = null;
         draw();
     }
 
-    function selectStep(i) {
-        activeStep = activeStep === i ? -1 : i;
-        document.querySelectorAll('.bb-step').forEach((b) => b.setAttribute('aria-pressed', Number(b.dataset.step) === activeStep));
+    // Light up one gate with its wires, or only one net when no gate makes it. Again turns it off
+    function pick(next) {
+        const same = picked && next && picked.gate === next.gate && picked.nets[0] === next.nets[0];
+        picked = same ? null : next;
         draw();
+    }
+
+    function pickGate(i) {
+        const g = shown.gates[i];
+        pick({ gate: i, nets: [g.out, g.a, g.b], holes: gateHoles(g) });
+    }
+
+    function pickNet(net) {
+        const i = shown.gates.findIndex((g) => g.out === net);
+        if (i >= 0) pickGate(i);
+        else pick({ gate: -1, nets: [net], holes: [] });
     }
 
     // ── Zoom and pan ─────────────────────────────────────────────────────────
@@ -464,11 +521,10 @@
             const wire = target.closest('[data-wire]');
             if (sw) flip(Number(sw.dataset.input));
             else if (wire) {
-                const i = shown.steps.findIndex((s) => s.wire === Number(wire.dataset.wire));
-                selectStep(i);
-                const button = document.querySelector(`.bb-step[data-step="${i}"]`);
-                if (button && activeStep === i) button.scrollIntoView({ block: 'nearest' });
-            } else if (activeStep >= 0) selectStep(activeStep);
+                pickNet(shown.board.wires[Number(wire.dataset.wire)].net);
+                const button = document.querySelector('.bb-eq[aria-pressed="true"]');
+                if (button) button.scrollIntoView({ block: 'nearest' });
+            } else if (picked) pick(null);
         };
         host.addEventListener('pointerup', end);
         host.addEventListener('pointercancel', end);
@@ -489,9 +545,9 @@
             showToast('No breadboard to export', 'error');
             return;
         }
-        // The picture shows every wire, not only the chosen step
-        if (activeStep >= 0) {
-            selectStep(activeStep);
+        // The picture shows every wire, not only the picked ones
+        if (picked) {
+            pick(null);
             svg = $('bb-svg');
         }
         const copy = svg.cloneNode(true);
@@ -525,9 +581,9 @@
     $('bb-stock').addEventListener('keydown', (e) => {
         if (e.key === 'Escape') { openStock(false); $('bb-stock-btn').focus(); }
     });
-    $('bb-steps').addEventListener('click', (e) => {
-        const button = e.target.closest('.bb-step');
-        if (button) selectStep(Number(button.dataset.step));
+    $('bb-equations').addEventListener('click', (e) => {
+        const button = e.target.closest('.bb-eq');
+        if (button) pickGate(Number(button.dataset.gate));
     });
     $('bb-zoom-in').addEventListener('click', () => zoomCentre(0.75));
     $('bb-zoom-out').addEventListener('click', () => zoomCentre(1 / 0.75));

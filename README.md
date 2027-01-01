@@ -33,7 +33,7 @@ Change the expression, or a single cell of the K-map, and every view follows.
 |---|---|
 | **Simulation** | The original and the simplified circuit side by side, sharing the same switches. |
 | **Diagram** | Both circuits in standard gate symbols. Set the most inputs a gate may have, or use only NAND or only NOR. |
-| **Breadboard** | The fewest 74-series chips Mantiq can find for the job, where they go, and every wire. It can also build from only the chips you have. Powered by BreadWeaver. |
+| **Breadboard** | The fewest 74-series chips Mantiq can find for the job, every wire between them, and the equation of each gate. It can also build from only the chips you have. Powered by BreadWeaver. |
 | **Verilog** | Gate-level and dataflow modules, with a testbench if you want one. |
 | **K-Map** | Coloured groups for 2 to 6 variables, wrapping groups, and a 3D view for 5 and 6. Click cells to edit. |
 | **Truth Table** | Every row, with a waveform beside it. |
@@ -48,7 +48,7 @@ Mantiq lists them all.
 <td width="50%"><img src="assets/shots/kmap.jpg" alt="Karnaugh map with coloured groups" /><br/><sub>K-Map</sub></td>
 </tr>
 <tr>
-<td><img src="assets/shots/breadboard.jpg" alt="Two chips wired on a breadboard, with a list of wires" /><br/><sub>Breadboard</sub></td>
+<td><img src="assets/shots/breadboard.jpg" alt="Two chips wired on a breadboard, beside the equation of every gate" /><br/><sub>Breadboard</sub></td>
 <td><img src="assets/shots/simulation.jpg" alt="Original and simplified circuits with switches and lights" /><br/><sub>Simulation</sub></td>
 </tr>
 </table>
@@ -92,9 +92,9 @@ After the first visit it opens without internet.
 
 Mantiq handles one output, up to 6 variables, and circuits without memory. For flip-flops,
 counters or a whole processor, use a circuit designer such as
-[Logisim-evolution](https://github.com/logisim-evolution/logisim-evolution). Some irregular
-functions of 5 or 6 variables do not fit on one breadboard, and Mantiq says so when that
-happens.
+[Logisim-evolution](https://github.com/logisim-evolution/logisim-evolution). Now and
+then an irregular function of 5 or 6 variables does not fit on one breadboard, and Mantiq says
+so when that happens.
 
 ## Run it on your computer
 
